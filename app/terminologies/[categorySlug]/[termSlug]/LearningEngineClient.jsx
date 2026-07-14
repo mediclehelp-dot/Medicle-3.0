@@ -72,24 +72,24 @@ const sectionReveal = {
 
 function DefinitionAnalogySection({ data, isFocusMode, index }) {
   const isOdd = index % 2 !== 0;
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: isFocusMode ? '1fr' : '1.1fr 1fr', gap: '3rem', alignItems: 'start' }}>
-      <div style={{ order: (isOdd && !isFocusMode) ? 2 : 1 }}>
-        <p style={{ fontSize: '1.15rem', lineHeight: 2, color: TEXT_SECONDARY, fontWeight: 300, marginBottom: '2.5rem' }}>
-          {data.definition}
-        </p>
-        <h4 style={{ fontSize: '0.75rem', fontWeight: 700, color: ACCENT, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.8rem' }}>Analogy</h4>
-        <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: TEXT_TERTIARY, fontWeight: 300, fontStyle: 'italic', margin: 0 }}>
-          {data.analogy}
-        </p>
-      </div>
-      {!isFocusMode && (
-        <div style={{ order: isOdd ? 1 : 2, display: 'flex', justifyContent: 'center' }}>
-          <TermIllustration type={data.illustrationType || 'waveform'} />
+    return (
+      <div className={`grid gap-8 md:gap-12 items-start ${isFocusMode ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-[1.1fr_1fr]'}`}>
+        <div className={(isOdd && !isFocusMode) ? "order-1 md:order-2" : "order-1"}>
+          <p style={{ fontSize: '1.15rem', lineHeight: 2, color: TEXT_SECONDARY, fontWeight: 300, marginBottom: '2.5rem' }}>
+            {data.definition}
+          </p>
+          <h4 style={{ fontSize: '0.75rem', fontWeight: 700, color: ACCENT, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.8rem' }}>Analogy</h4>
+          <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: TEXT_TERTIARY, fontWeight: 300, fontStyle: 'italic', margin: 0 }}>
+            {data.analogy}
+          </p>
         </div>
-      )}
-    </div>
-  );
+        {!isFocusMode && (
+          <div className={`flex justify-center ${isOdd ? 'order-2 md:order-1' : 'order-2'}`}>
+            <TermIllustration type={data.illustrationType || 'waveform'} />
+          </div>
+        )}
+      </div>
+    );
 }
 
 function PlaygroundSection({ data, title }) {
@@ -100,7 +100,7 @@ function PlaygroundSection({ data, title }) {
 
 function RealLifeDeckSection({ data, isFocusMode }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: isFocusMode ? '1fr' : '1fr 1fr', gap: '3rem', alignItems: 'center' }}>
+    <div className={`grid gap-8 md:gap-12 items-center ${isFocusMode ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
       <div>
         <RealLifeAudioDeck examples={data.examples} />
       </div>
@@ -118,7 +118,7 @@ function RealLifeDeckSection({ data, isFocusMode }) {
 
 function ClinicalSignificanceSection({ data, isFocusMode }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: isFocusMode ? '1fr' : '1fr 1fr', gap: '3rem', alignItems: 'start' }}>
+    <div className={`grid gap-8 md:gap-12 items-start ${isFocusMode ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
       <div>
         <p style={{ fontSize: '1.05rem', lineHeight: 1.9, color: TEXT_SECONDARY, fontWeight: 300, margin: 0 }}>
           {data.importance}
@@ -141,7 +141,7 @@ function ClinicalSignificanceSection({ data, isFocusMode }) {
 
 function DisorderDetailsSection({ data, isFocusMode }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: isFocusMode ? '1fr' : '1fr 1fr', gap: '1.5rem' }}>
+    <div className={`grid gap-6 ${isFocusMode ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
       <div style={{ padding: '1.5rem', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: ACCENT, fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.8rem' }}>
           <Layers size={14} /> Pathophysiology
@@ -180,7 +180,7 @@ function DisorderDetailsSection({ data, isFocusMode }) {
 
 function TestDetailsSection({ data, isFocusMode }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: isFocusMode ? '1fr' : '1.2fr 1fr', gap: '2rem' }}>
+    <div className={`grid gap-8 ${isFocusMode ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-[1.2fr_1fr]'}`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div style={{ padding: '1.2rem 1.5rem', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: '12px' }}>
           <h5 style={{ margin: '0 0 0.4rem 0', color: ACCENT, fontSize: '0.85rem', fontWeight: 600 }}>Purpose & Objective</h5>
@@ -473,10 +473,10 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
             </span>
           </motion.div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: isFocusMode ? '1fr' : '1.2fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className={`grid gap-8 lg:gap-[4rem] items-center ${isFocusMode ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[1.2fr_1fr]'}`}>
             <div>
               <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                style={{ fontFamily: fonts.heading, fontSize: 'clamp(3rem, 6vw, 5rem)', fontWeight: 300, lineHeight: 1.05, letterSpacing: '-0.02em', margin: '0 0 1.2rem' }}>
+                style={{ fontFamily: fonts.heading, fontSize: 'clamp(2rem, 6vw, 5rem)', fontWeight: 300, lineHeight: 1.05, letterSpacing: '-0.02em', margin: '0 0 1.2rem' }}>
                 {curriculum.title}
               </motion.h1>
 
@@ -547,11 +547,12 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
             
             {/* pre-lesson guess check */}
             {!hasUnlocked && (
-              <section style={{ maxWidth: '660px', margin: '2rem auto 6rem', padding: '0 2rem' }}>
+              <section style={{ maxWidth: '660px', margin: '2rem auto 6rem', padding: '0 1rem' }}>
                 <motion.div
                   initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
+                  className="p-6 md:p-[2.5rem]"
                   style={{
-                    padding: '2.5rem', background: 'rgba(255,255,255,0.01)', backdropFilter: 'blur(20px)',
+                    background: 'rgba(255,255,255,0.01)', backdropFilter: 'blur(20px)',
                     border: `1px solid ${BORDER}`, borderRadius: '24px', boxShadow: '0 40px 80px rgba(0,0,0,0.5)'
                   }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: ACCENT, fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '1.5rem' }}>
@@ -592,7 +593,10 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
               opacity: hasUnlocked ? 1 : 0.1,
               transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)'
             }}>
-              <div style={{ maxWidth: isFocusMode ? '720px' : '1200px', margin: '0 auto', padding: '0 2rem 10rem', transition: 'max-width 0.5s' }}>
+              <div 
+                className="px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[10rem] w-full"
+                style={{ maxWidth: isFocusMode ? '720px' : '1200px', margin: '0 auto', transition: 'max-width 0.5s' }}
+              >
                 
                 {/* DYNAMIC RENDERING LOOP */}
                 {lesson.content.map((section, idx) => {
@@ -922,8 +926,8 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
                   <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={sectionReveal}
                     style={{ marginBottom: '6rem', borderTop: `1px solid ${BORDER}`, paddingTop: '4rem' }}>
                     <SectionLabel icon={<GraduationCap size={13} />} text="Continue Pathway" />
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.2rem', maxWidth: '700px' }}>
-                      {previous ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[700px]">
+                      {previous && (
                         <div onClick={() => router.push(`/terminologies/${categorySlug}/${previous.slug}`)}
                           style={{ padding: '1.5rem', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: '16px', cursor: 'pointer', transition: 'all 0.3s' }}>
                           <span style={{ fontSize: '0.7rem', color: TEXT_MUTED, textTransform: 'uppercase', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -931,8 +935,8 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
                           </span>
                           <div style={{ fontSize: '1.1rem', fontWeight: 500, marginTop: '0.5rem' }}>{previous.title}</div>
                         </div>
-                      ) : <div />}
-                      {next ? (
+                      )}
+                      {next && (
                         <div onClick={() => router.push(`/terminologies/${categorySlug}/${next.slug}`)}
                           style={{ padding: '1.5rem', background: 'rgba(0,210,255,0.01)', border: `1px solid rgba(0,210,255,0.06)`, borderRadius: '16px', cursor: 'pointer', transition: 'all 0.3s', textAlign: 'right' }}>
                           <span style={{ fontSize: '0.7rem', color: ACCENT, textTransform: 'uppercase', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '0.35rem', justifyContent: 'flex-end' }}>
@@ -940,7 +944,7 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
                           </span>
                           <div style={{ fontSize: '1.1rem', fontWeight: 500, marginTop: '0.5rem' }}>{next.title}</div>
                         </div>
-                      ) : <div />}
+                      )}
                     </div>
                   </motion.section>
                 )}

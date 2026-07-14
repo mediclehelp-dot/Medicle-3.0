@@ -1021,11 +1021,8 @@ export default function Page() {
         </motion.button>
 
         <div
+          className="absolute bottom-[clamp(2.5rem,10vh,6rem)] left-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:left-[clamp(5rem,8vw,8rem)] w-full max-w-[680px] px-4 md:px-0"
           style={{
-            position: 'absolute',
-            bottom: 'clamp(3rem, 15vh, 6rem)',
-            left: 'clamp(5rem, 8vw, 8rem)', 
-            maxWidth: '680px',
             zIndex: 10,
           }}
         >
@@ -1091,10 +1088,8 @@ export default function Page() {
         </div>
 
         <div
+          className="absolute bottom-8 left-[max(1rem,env(safe-area-inset-left))] md:left-[clamp(5rem,8vw,8rem)]"
           style={{
-            position: 'absolute',
-            bottom: '2rem',
-            left: 'clamp(5rem, 8vw, 8rem)', 
             display: 'flex',
             gap: '0.6rem',
             zIndex: 10,

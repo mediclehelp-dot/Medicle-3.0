@@ -193,23 +193,20 @@ export default function CategoryExplorerClient({ categoryData, categorySlug }) {
           }} />
         </div>
 
-        <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '6rem 2rem 2rem',
-          position: 'relative',
-          zIndex: 1,
-        }}>
+        <div 
+          className="pt-[calc(6rem+env(safe-area-inset-top))] px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[2rem] w-full max-w-[1200px]"
+          style={{
+            margin: '0 auto',
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
           
           {/* HERO SECTION */}
-          <section style={{ 
-            display: 'grid', 
-            gridTemplateColumns: '1.2fr 1fr', 
-            gap: '6rem', 
-            alignItems: 'center',
-            marginBottom: '8rem',
-            minHeight: '60vh'
-          }}>
+          <section 
+            className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-[6rem] items-center mb-[4rem] lg:mb-[8rem]"
+            style={{ minHeight: '60dvh' }}
+          >
             
             <motion.div 
               initial={{ opacity: 0, x: -30 }}
@@ -234,7 +231,7 @@ export default function CategoryExplorerClient({ categoryData, categorySlug }) {
 
               <h1 style={{
                 fontFamily: fonts.heading,
-                fontSize: 'clamp(3.5rem, 5.5vw, 6rem)',
+                fontSize: 'clamp(2rem, 5.5vw, 6rem)',
                 fontWeight: 400,
                 letterSpacing: '-0.02em',
                 lineHeight: 1.05,
@@ -338,15 +335,10 @@ export default function CategoryExplorerClient({ categoryData, categorySlug }) {
               </div>
             </motion.div>
 
-            <div style={{ 
-              display: 'grid', 
-              gridTemplateColumns: '1fr 280px', 
-              gap: '6rem', 
-              alignItems: 'start' 
-            }}>
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 lg:gap-[6rem] items-start">
               
               {/* LEFT COLUMN: CHAPTERS */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8rem' }}>
+              <div className="flex flex-col gap-16 lg:gap-[8rem]">
                 {categoryData.chapters.map((chapter) => (
                   <motion.section 
                     id={chapter.id}
@@ -359,10 +351,10 @@ export default function CategoryExplorerClient({ categoryData, categorySlug }) {
                   >
                     
                     {/* TEXTBOOK STYLE CHAPTER HEADER */}
-                    <div style={{ marginBottom: '4rem', position: 'relative', paddingLeft: '2rem', borderLeft: `1px solid rgba(255,255,255,0.1)` }}>
+                    <div className="mb-8 lg:mb-[4rem] relative pl-4 lg:pl-[2rem] border-l border-[rgba(255,255,255,0.1)]">
                       <div style={{
                         position: 'absolute', top: '-2rem', left: '-1rem',
-                        fontFamily: fonts.heading, fontSize: '10rem', color: 'rgba(255,255,255,0.02)',
+                        fontFamily: fonts.heading, fontSize: 'clamp(5rem, 15vw, 10rem)', color: 'rgba(255,255,255,0.02)',
                         fontWeight: 700, lineHeight: 0.8, pointerEvents: 'none', zIndex: 0,
                         userSelect: 'none'
                       }}>
@@ -419,6 +411,7 @@ export default function CategoryExplorerClient({ categoryData, categorySlug }) {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, delay: 0.4 }}
+                className="hidden lg:block"
                 style={{ position: 'sticky', top: '8rem' }}
               >
                 <div style={{ paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.5rem' }}>
@@ -516,12 +509,9 @@ function ModuleCard({ mod, isExpanded, onToggle, handleRouting, categorySlug }) 
       <motion.div 
         layout="position"
         onClick={onToggle}
+        className="grid grid-cols-[auto_1fr] md:grid-cols-[auto_1fr_auto] gap-4 md:gap-[1.5rem] items-center"
         style={{
-          padding: '1.8rem 2rem',
-          display: 'grid',
-          gridTemplateColumns: 'auto 1fr auto',
-          gap: '1.5rem',
-          alignItems: 'center',
+          padding: '1.5rem',
           cursor: isExpanded ? 'default' : 'pointer',
         }}
       >
@@ -550,7 +540,7 @@ function ModuleCard({ mod, isExpanded, onToggle, handleRouting, categorySlug }) 
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+        <div className="col-span-2 md:col-span-1 flex items-center justify-between md:justify-end gap-6 mt-2 md:mt-0 w-full md:w-auto">
           {renderProgressBar(mod.progress)}
           
           <motion.div 
@@ -570,7 +560,7 @@ function ModuleCard({ mod, isExpanded, onToggle, handleRouting, categorySlug }) 
             exit={{ opacity: 0, height: 0 }}
             transition={springAnim}
           >
-            <div style={{ padding: '0 2rem 2rem 2rem' }}>
+            <div className="px-4 pb-4 md:px-8 md:pb-8">
               <div style={{ height: '1px', width: '100%', background: 'rgba(255,255,255,0.05)', marginBottom: '1rem' }} />
               
               <motion.div 
@@ -622,58 +612,76 @@ function TerminologyRow({ term, handleRouting, categorySlug }) {
     );
   };
 
-  return (
-    <motion.div
-      onClick={() => handleRouting(`/terminologies/${categorySlug}/${term.slug}`)}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr auto auto auto auto',
-        gap: '2.5rem',
-        alignItems: 'center',
-        padding: '1.2rem 1rem',
-        cursor: 'pointer',
-        borderBottom: '1px solid rgba(255,255,255,0.02)',
-        borderRadius: '8px',
-      }}
-      whileHover={{ background: 'rgba(255,255,255,0.02)' }}
-    >
-      <span style={{ 
-        fontSize: '1.05rem', fontWeight: 400,
-        color: isHovered ? '#fff' : 'rgba(255,255,255,0.85)',
-        transition: 'all 0.3s ease'
-      }}>
-        {term.title}
-      </span>
-
-      <div style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.4)', minWidth: '40px' }}>
-        {term.time}
-      </div>
-
-      <div style={{ 
-        fontSize: '0.85rem', 
-        color: term.difficulty.includes('Advanced') ? '#ff4b4b' : 
-               term.difficulty.includes('Medium') ? '#ffd166' : 
-               ACCENT,
-        minWidth: '80px',
-        opacity: 0.8
-      }}>
-        {term.difficulty}
-      </div>
-
-      <div style={{ width: '100px' }}>
-        {renderStatus(term.status)}
-      </div>
-      
-      <motion.div 
-        initial={{ opacity: 0, x: -8 }}
-        animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : -8 }}
-        transition={{ duration: 0.2 }}
-        style={{ width: '20px', display: 'flex', justifyContent: 'flex-end' }}
+    return (
+      <motion.div
+        onClick={() => handleRouting(`/terminologies/${categorySlug}/${term.slug}`)}
+        onHoverStart={() => setIsHovered(true)}
+        onHoverEnd={() => setIsHovered(false)}
+        className="flex flex-col md:grid md:grid-cols-[1fr_auto_auto_auto_auto] gap-2 md:gap-[2.5rem] items-stretch md:items-center py-4 px-2 md:padding-[1.2rem_1rem]"
+        style={{
+          cursor: 'pointer',
+          borderBottom: '1px solid rgba(255,255,255,0.02)',
+          borderRadius: '8px',
+        }}
+        whileHover={{ background: 'rgba(255,255,255,0.02)' }}
       >
-        <ArrowRight size={18} color={ACCENT} />
+        {/* Title and Chevron on Mobile */}
+        <div className="flex justify-between items-center w-full">
+          <span style={{ 
+            fontSize: '1.05rem', fontWeight: 400,
+            color: isHovered ? '#fff' : 'rgba(255,255,255,0.85)',
+            transition: 'all 0.3s ease'
+          }}>
+            {term.title}
+          </span>
+          <div className="block md:hidden">
+            <ArrowRight size={16} color={ACCENT} />
+          </div>
+        </div>
+  
+        {/* Metadata row (Mobile-only) */}
+        <div className="flex flex-wrap gap-3 items-center text-[0.8rem] text-[rgba(255,255,255,0.45)] mt-1 md:hidden">
+          <span>{term.time}</span>
+          <span className="text-[rgba(255,255,255,0.15)]">•</span>
+          <span style={{ 
+            color: term.difficulty.includes('Advanced') ? '#ff4b4b' : 
+                   term.difficulty.includes('Medium') ? '#ffd166' : 
+                   ACCENT,
+            fontWeight: 500
+          }}>
+            {term.difficulty}
+          </span>
+          <span className="text-[rgba(255,255,255,0.15)]">•</span>
+          <div>
+            {renderStatus(term.status)}
+          </div>
+        </div>
+  
+        {/* Desktop-only columns */}
+        <div className="hidden md:block text-[0.85rem] text-[rgba(255,255,255,0.4)] min-w-[40px]">
+          {term.time}
+        </div>
+  
+        <div className="hidden md:block text-[0.85rem] min-w-[80px] opacity-80" style={{ 
+          color: term.difficulty.includes('Advanced') ? '#ff4b4b' : 
+                 term.difficulty.includes('Medium') ? '#ffd166' : 
+                 ACCENT 
+        }}>
+          {term.difficulty}
+        </div>
+  
+        <div className="hidden md:block" style={{ width: '100px' }}>
+          {renderStatus(term.status)}
+        </div>
+        
+        <motion.div 
+          initial={{ opacity: 0, x: -8 }}
+          animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : -8 }}
+          transition={{ duration: 0.2 }}
+          className="hidden md:flex w-[20px] justify-end"
+        >
+          <ArrowRight size={18} color={ACCENT} />
+        </motion.div>
       </motion.div>
-    </motion.div>
-  );
+    );
 }
