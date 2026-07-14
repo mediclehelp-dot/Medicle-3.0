@@ -19,13 +19,13 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-// Reusable scroll reveal component
-const FadeIn = ({ children, delay = 0, y = 30, className = "" }) => (
+// Reusable scroll reveal component with premium blur and scale entrance
+const FadeIn = ({ children, delay = 0, y = 20, className = "" }) => (
   <motion.div
-    initial={{ opacity: 0, y }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-100px" }}
-    transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+    initial={{ opacity: 0, y, filter: 'blur(8px)', scale: 0.98 }}
+    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }}
+    viewport={{ once: true, margin: "-80px" }}
+    transition={{ duration: 1, delay, ease: [0.16, 1, 0.3, 1] }}
     className={className}
   >
     {children}
@@ -253,8 +253,17 @@ export default function RoadmapPage() {
                     {/* Card Column */}
                     <div className={`w-full md:w-[calc(50%-40px)] pl-16 md:pl-0 ${isEven ? 'md:pr-12' : 'md:pl-12'}`}>
                       <FadeIn delay={idx * 0.1}>
-                        <div 
-                          className="bg-white/[0.01] hover:bg-white/[0.03] border border-white/5 hover:border-white/10 rounded-2xl p-8 transition-all duration-300 shadow-[0_4px_30px_rgba(0,0,0,0.3)] backdrop-blur-sm relative"
+                        <motion.div 
+                          whileHover={{ 
+                            y: -8, 
+                            scale: 1.02, 
+                            borderColor: stage.color, 
+                            backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                            boxShadow: `0 20px 40px ${stage.color}15, inset 0 0 20px ${stage.color}08`
+                          }}
+                          whileTap={{ scale: 0.98 }}
+                          transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                          className="bg-white/[0.01] border border-white/5 rounded-2xl p-8 shadow-[0_4px_30px_rgba(0,0,0,0.3)] backdrop-blur-sm relative cursor-pointer"
                           style={{
                             borderTopColor: stage.color + '30',
                           }}
@@ -286,7 +295,7 @@ export default function RoadmapPage() {
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </motion.div>
                       </FadeIn>
                     </div>
 
@@ -324,7 +333,18 @@ export default function RoadmapPage() {
                 const IconComp = card.icon;
                 return (
                   <FadeIn key={i} delay={i * 0.05}>
-                    <div className="h-full bg-white/[0.01] hover:bg-white/[0.03] border border-white/5 hover:border-white/10 rounded-2xl p-6 flex flex-col transition-all duration-300 shadow-[0_4px_30px_rgba(0,0,0,0.2)] relative overflow-hidden group">
+                    <motion.div 
+                      whileHover={{ 
+                        y: -8, 
+                        scale: 1.02, 
+                        borderColor: 'rgba(0, 210, 255, 0.35)', 
+                        backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                        boxShadow: '0 20px 40px rgba(0, 210, 255, 0.08), inset 0 0 20px rgba(0, 210, 255, 0.04)'
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                      className="h-full bg-white/[0.01] border border-white/5 rounded-2xl p-6 flex flex-col shadow-[0_4px_30px_rgba(0,0,0,0.2)] relative overflow-hidden group cursor-pointer"
+                    >
                       <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#00d2ff]/20 to-transparent" />
                       
                       <div className="mb-6">
@@ -336,7 +356,7 @@ export default function RoadmapPage() {
                       
                       <h3 className="text-white font-medium text-lg mb-3">{card.title}</h3>
                       <p className="text-gray-400 text-sm font-light leading-relaxed">{card.desc}</p>
-                    </div>
+                    </motion.div>
                   </FadeIn>
                 );
               })}
@@ -370,14 +390,23 @@ export default function RoadmapPage() {
                 { title: 'General Feedback', desc: 'Tell us what you enjoy and what could be improved.' }
               ].map((card, i) => (
                 <FadeIn key={i} delay={i * 0.05}>
-                  <div
+                  <motion.div
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    className="h-full bg-white/[0.01] hover:bg-white/[0.03] border border-white/5 hover:border-white/10 rounded-2xl p-6 text-center cursor-pointer transition-all duration-300 shadow-[0_4px_24px_rgba(0,0,0,0.4)] group"
+                    whileHover={{ 
+                      y: -8, 
+                      scale: 1.02, 
+                      borderColor: 'rgba(0, 210, 255, 0.35)', 
+                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                      boxShadow: '0 20px 40px rgba(0, 210, 255, 0.08), inset 0 0 20px rgba(0, 210, 255, 0.04)'
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                    className="h-full bg-white/[0.01] border border-white/5 rounded-2xl p-6 text-center cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.4)] group"
                   >
                     <h3 className="text-white font-medium text-lg mb-3 group-hover:text-[#00d2ff] transition-colors">{card.title}</h3>
                     <div className="h-[1px] w-8 bg-[#00d2ff]/30 mx-auto mb-4" />
                     <p className="text-gray-400 text-sm font-light leading-relaxed">{card.desc}</p>
-                  </div>
+                  </motion.div>
                 </FadeIn>
               ))}
             </div>

@@ -8,13 +8,13 @@ import { ArrowRight, BookOpen, Brain, Stethoscope, LineChart, Search, Target, Ch
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-// Reusable scroll reveal component
-const FadeIn = ({ children, delay = 0, y = 30, className = "" }) => (
+// Reusable scroll reveal component with premium blur and scale entrance
+const FadeIn = ({ children, delay = 0, y = 20, className = "" }) => (
   <motion.div
-    initial={{ opacity: 0, y }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-100px" }}
-    transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+    initial={{ opacity: 0, y, filter: 'blur(8px)', scale: 0.98 }}
+    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }}
+    viewport={{ once: true, margin: "-80px" }}
+    transition={{ duration: 1, delay, ease: [0.16, 1, 0.3, 1] }}
     className={className}
   >
     {children}
@@ -264,15 +264,26 @@ export default function AboutPage() {
                 { text: "Why are my flashcards on one website and my notes somewhere else?", author: "The Platform Split" },
                 { text: "Why do I understand the theory but struggle with real cases?", author: "The Clinical Divide" }
               ].map((q, idx) => (
-                <FadeIn key={idx} delay={idx * 0.05}>
-                  <div className="h-full bg-white/[0.01] hover:bg-white/[0.03] border border-white/5 hover:border-white/10 rounded-2xl p-8 flex flex-col justify-between transition-all duration-300 group shadow-[0_4px_30px_rgba(0,0,0,0.2)]">
+                <FadeIn key={idx} delay={idx * 0.06}>
+                  <motion.div 
+                    whileHover={{ 
+                      y: -8, 
+                      scale: 1.02, 
+                      borderColor: 'rgba(0, 210, 255, 0.35)', 
+                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                      boxShadow: '0 20px 40px rgba(0, 210, 255, 0.08), inset 0 0 20px rgba(0, 210, 255, 0.04)'
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                    className="h-full bg-white/[0.01] border border-white/5 rounded-2xl p-8 flex flex-col justify-between group shadow-[0_4px_30px_rgba(0,0,0,0.2)] cursor-pointer"
+                  >
                     <p className="text-lg md:text-xl text-gray-300 font-light italic leading-relaxed group-hover:text-white transition-colors duration-300">
                       "{q.text}"
                     </p>
                     <span className="text-[#00d2ff] text-xs font-semibold uppercase tracking-wider mt-6 block">
                       {q.author}
                     </span>
-                  </div>
+                  </motion.div>
                 </FadeIn>
               ))}
             </div>
@@ -374,11 +385,22 @@ export default function AboutPage() {
                 { title: "Connected Education", desc: "We believe learning should feel connected." },
                 { title: "Empowering Students", desc: "We believe students deserve better learning tools." }
               ].map((b, idx) => (
-                <FadeIn key={idx} delay={idx * 0.05}>
-                  <div className="bg-white/[0.01] hover:bg-white/[0.03] border border-white/5 hover:border-white/10 rounded-2xl p-8 transition-all duration-300 shadow-[0_4px_30px_rgba(0,0,0,0.2)]">
+                <FadeIn key={idx} delay={idx * 0.06}>
+                  <motion.div 
+                    whileHover={{ 
+                      y: -8, 
+                      scale: 1.02, 
+                      borderColor: 'rgba(0, 210, 255, 0.35)', 
+                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                      boxShadow: '0 20px 40px rgba(0, 210, 255, 0.08), inset 0 0 20px rgba(0, 210, 255, 0.04)'
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                    className="h-full bg-white/[0.01] border border-white/5 rounded-2xl p-8 shadow-[0_4px_30px_rgba(0,0,0,0.2)] cursor-pointer"
+                  >
                     <h4 className="text-[#00d2ff] font-medium text-lg mb-3">{b.title}</h4>
                     <p className="text-gray-300 font-light leading-relaxed">{b.desc}</p>
-                  </div>
+                  </motion.div>
                 </FadeIn>
               ))}
             </div>
