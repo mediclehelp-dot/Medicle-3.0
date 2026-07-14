@@ -695,7 +695,7 @@ export default function Navbar() {
   const [continueHovered, setContinueHovered] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
-  const { user, loading } = useAuth();
+  const { user, profile, loading, profileLoading } = useAuth();
   
   // Quick Stats state
   const [quickStats, setQuickStats] = useState({
@@ -705,10 +705,10 @@ export default function Navbar() {
   });
   const [statsLoading, setStatsLoading] = useState(true);
 
-  // Avatar state
-  const [avatarUrl, setAvatarUrl] = useState(null);
+  // Avatar derived state
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || null;
+  const avatarLoading = loading || profileLoading;
   const [avatarError, setAvatarError] = useState(false);
-  const [avatarLoading, setAvatarLoading] = useState(false);
   
   // Custom states for dynamic clinician category and syllabus progress
   const [educationStatus, setEducationStatus] = useState('student');
@@ -765,41 +765,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Fetch avatar optimally
-  useEffect(() => {
-    let isMounted = true;
-    const fetchAvatar = async () => {
-      if (!user) return;
-      if (avatarUrl) return; // Prevent double fetching if already loaded
-      
-      // Fast path: Check user metadata first to avoid extra DB queries
-      if (user.user_metadata?.avatar_url) {
-        if (isMounted) setAvatarUrl(user.user_metadata.avatar_url);
-        return;
-      }
-      
-      // Fallback: Fetch directly from profiles table
-      setAvatarLoading(true);
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('avatar_url')
-          .eq('id', user.id)
-          .single();
-          
-        if (data?.avatar_url && isMounted) {
-          setAvatarUrl(data.avatar_url);
-        }
-      } catch (err) {
-        console.warn("Failed to fetch user avatar:", err);
-      } finally {
-        if (isMounted) setAvatarLoading(false);
-      }
-    };
-    
-    fetchAvatar();
-    return () => { isMounted = false; };
-  }, [user?.id, avatarUrl]);
+
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('mediclehelp@gmail.com');

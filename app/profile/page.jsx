@@ -103,7 +103,7 @@ const Profile = () => {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const { toast, show: showToast } = useToast();
 
-  const { user, loading } = useAuth();
+  const { user, loading, refreshProfile } = useAuth();
 
   // ── Character selector state ───────────────────────────────────────────────
   const [activeCard, setActiveCard] = useState('summary'); // 'summary' | 'achievements' | 'timeline' | 'preferences'
@@ -385,6 +385,7 @@ const Profile = () => {
 
       setForm(prev => ({ ...prev, avatarUrl: newAvatarUrl }));
       setDraft(prev => ({ ...prev, avatarUrl: newAvatarUrl }));
+      if (refreshProfile) refreshProfile();
       showToast('Profile photo updated successfully!');
       playSynthTone('success');
     } catch (err) {
@@ -425,6 +426,7 @@ const Profile = () => {
       const updated = { ...form, avatarUrl: null };
       setForm(updated);
       setDraft(updated);
+      if (refreshProfile) refreshProfile();
       showToast('Profile photo removed.');
     } catch (err) {
       showToast('Failed to remove photo.', 'error');
@@ -503,6 +505,7 @@ const Profile = () => {
       setForm(saved);
       setDraft(saved);
       setIsEditing(false);
+      if (refreshProfile) refreshProfile();
       showToast('Clinician registry updated!');
       playSynthTone('success');
     } catch (err) {

@@ -249,12 +249,12 @@ export default function Sidebar({ isOpen, onClose }) {
   const router = useRouter();
   const pathname = usePathname();
   const panelRef = useRef(null);
-  const { user } = useAuth();
+  const { user, profile, loading, profileLoading } = useAuth();
 
-  // Avatar state
-  const [avatarUrl, setAvatarUrl] = useState(null);
+  // Avatar derived state
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || null;
+  const avatarLoading = loading || profileLoading;
   const [avatarError, setAvatarError] = useState(false);
-  const [avatarLoading, setAvatarLoading] = useState(false);
 
   const displayName =
     user?.user_metadata?.full_name?.split(' ')[0] ||
@@ -262,41 +262,7 @@ export default function Sidebar({ isOpen, onClose }) {
     user?.email?.split('@')[0] ||
     'My Account';
 
-  // Fetch avatar mirroring Navbar's performance logic
-  useEffect(() => {
-    let isMounted = true;
-    const fetchAvatar = async () => {
-      if (!user) return;
-      if (avatarUrl) return; // Prevent double fetching if already loaded
-      
-      // Fast path: Check metadata first
-      if (user.user_metadata?.avatar_url) {
-        if (isMounted) setAvatarUrl(user.user_metadata.avatar_url);
-        return;
-      }
-      
-      // Fallback: Fetch from database
-      setAvatarLoading(true);
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('avatar_url')
-          .eq('id', user.id)
-          .single();
-          
-        if (data?.avatar_url && isMounted) {
-          setAvatarUrl(data.avatar_url);
-        }
-      } catch (err) {
-        console.warn("Failed to fetch user avatar:", err);
-      } finally {
-        if (isMounted) setAvatarLoading(false);
-      }
-    };
-    
-    fetchAvatar();
-    return () => { isMounted = false; };
-  }, [user?.id, avatarUrl]);
+
 
   // Escape key closes the sidebar
   useEffect(() => {
