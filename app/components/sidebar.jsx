@@ -405,7 +405,9 @@ export default function Sidebar({ isOpen, onClose }) {
                 borderBottomRightRadius: '22px',
                 boxShadow: '0 24px 70px rgba(0,0,0,0.65), 0 0 40px rgba(0,210,255,0.06), inset 1px 0 0 rgba(255,255,255,0.04)',
                 overflow: 'hidden',
-                willChange: 'transform, opacity' // Prevents lag
+                willChange: 'transform, opacity', // Prevents lag
+                paddingBottom: 'calc(1.4rem + env(safe-area-inset-bottom))',
+                paddingLeft: 'calc(1rem + env(safe-area-inset-left))',
               }}
             >
               {/* Header */}
@@ -558,7 +560,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 <SidebarDivider />
               </div>
 
-              {/* Bottom section (Cleaned up, only Logout remains) */}
+              {/* Bottom section (Cleaned up, Logout for user / guest links for non-user) */}
               <div
                 style={{
                   padding: '0 1rem 1.4rem',
@@ -568,9 +570,20 @@ export default function Sidebar({ isOpen, onClose }) {
                   flexShrink: 0,
                 }}
               >
-                <motion.div variants={itemVariants}>
-                  <SidebarNavItem icon={LogOut} label="Logout" isDanger onClick={handleLogout} />
-                </motion.div>
+                {user ? (
+                  <motion.div variants={itemVariants}>
+                    <SidebarNavItem icon={LogOut} label="Logout" isDanger onClick={handleLogout} />
+                  </motion.div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <motion.div variants={itemVariants}>
+                      <SidebarNavItem icon={UserCircle} label="Sign In" href="/login" onClick={onClose} />
+                    </motion.div>
+                    <motion.div variants={itemVariants}>
+                      <SidebarNavItem icon={UserCircle} label="Get Started" href="/signup" onClick={onClose} />
+                    </motion.div>
+                  </div>
+                )}
               </div>
             </motion.div>
           </>

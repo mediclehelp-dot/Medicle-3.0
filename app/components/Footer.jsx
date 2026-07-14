@@ -415,7 +415,7 @@ export default function Footer() {
           </div>
 
           {/* Links Grid */}
-          <div style={{ flex: '2 1 600px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '3rem' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 w-full" style={{ flex: '2 1 600px' }}>
             
             {/* Column 1 */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

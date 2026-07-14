@@ -72,7 +72,7 @@ export default function Homepage() {
           {/* TEXT CONTENT: Upper Center (Layer 7) */}
           <div className="relative z-20 w-full max-w-5xl mx-auto text-center flex flex-col items-center mt-8 mb-12">
             <FadeIn>
-              <h1 className="text-4xl md:text-5xl lg:text-7xl font-semibold tracking-tight text-white mb-8 leading-[1.15]">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-semibold tracking-tight text-white mb-8 leading-[1.15]">
                 Every patient deserves a clinician who <br className="hidden md:block" />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-300 to-gray-500">
                   understands, not one who memorized.
@@ -87,13 +87,13 @@ export default function Homepage() {
             </FadeIn>
             
             <FadeIn delay={0.2}>
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-                <Link href="/learn">
+              <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto px-4 sm:px-0">
+                <Link href="/learn" className="w-full sm:w-auto">
                   <motion.button 
                     whileHover={{ scale: 1.06 }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                    className="px-8 py-4 bg-white text-black rounded-full font-medium flex items-center gap-2 group text-lg shadow-[0_0_40px_rgba(255,255,255,0.1)] cursor-pointer"
+                    className="px-8 py-4 bg-white text-black rounded-full font-medium flex items-center justify-center gap-2 group text-lg shadow-[0_0_40px_rgba(255,255,255,0.1)] cursor-pointer w-full sm:w-auto"
                   >
                     Start Learning
                     <motion.span
@@ -105,7 +105,7 @@ export default function Homepage() {
                     </motion.span>
                   </motion.button>
                 </Link>
-                <Link href="/terminologies">
+                <Link href="/terminologies" className="w-full sm:w-auto">
                   <motion.button 
                     whileHover={{ 
                       scale: 1.06, 
@@ -115,7 +115,7 @@ export default function Homepage() {
                     }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                    className="px-8 py-4 bg-black/60 backdrop-blur-md text-white/80 rounded-full font-medium text-lg border border-white/15 cursor-pointer shadow-[0_0_15px_rgba(255,255,255,0.03)] hover:text-[#00d2ff]"
+                    className="px-8 py-4 bg-black/60 backdrop-blur-md text-white/80 rounded-full font-medium text-lg border border-white/15 cursor-pointer shadow-[0_0_15px_rgba(255,255,255,0.03)] hover:text-[#00d2ff] w-full sm:w-auto text-center justify-center"
                     style={{ textShadow: 'none', transition: 'text-shadow 0.3s ease' }}
                     onMouseEnter={(e) => { e.currentTarget.style.textShadow = '0 0 12px rgba(0,210,255,0.5)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.textShadow = 'none'; }}
@@ -128,7 +128,7 @@ export default function Homepage() {
           </div>
 
           {/* ARTWORK: Centered/Offset Below */}
-          <div className="relative z-10 w-full max-w-6xl mx-auto h-[600px] md:h-[700px] mt-4 flex items-center justify-center">
+          <div className="relative z-10 w-full max-w-6xl mx-auto h-[300px] min-[480px]:h-[420px] md:h-[560px] xl:h-[700px] mt-4 flex items-center justify-center">
             {/* Layer 5: Moonlight Radial Glow */}
             <div 
               className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none z-0"

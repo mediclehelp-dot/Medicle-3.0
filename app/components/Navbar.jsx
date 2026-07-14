@@ -812,9 +812,8 @@ export default function Navbar() {
     <>
     <nav
       ref={navRef}
+      className="fixed top-0 left-0 right-0 z-[100] flex justify-between items-center px-4 md:px-6 xl:px-[2.5rem] py-[1.2rem] pt-[calc(1.2rem+env(safe-area-inset-top))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
       style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, padding: '1.2rem 2.5rem',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         background: navScrolled ? 'rgba(5, 6, 8, 0.85)' : 'rgba(5, 6, 8, 0.3)',
         backdropFilter: 'blur(40px)', WebkitBackdropFilter: 'blur(40px)',
         borderBottom: `1px solid ${navScrolled ? 'rgba(0, 210, 255, 0.1)' : 'rgba(255, 255, 255, 0.03)'}`,
@@ -828,7 +827,7 @@ export default function Navbar() {
         <SidebarToggle isOpen={isSidebarOpen} onClick={() => setIsSidebarOpen((v) => !v)} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }} onClick={() => router.push('/')}>
           <MedicleLogo />
-          <div style={{ fontSize: '1.45rem', fontWeight: '700', letterSpacing: '-0.04em', fontFamily: 'Cormorant Garamond, serif', background: 'linear-gradient(135deg, #ffffff 0%, #00d2ff 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
+          <div className="text-[1.2rem] md:text-[1.35rem] xl:text-[1.45rem] font-bold" style={{ letterSpacing: '-0.04em', fontFamily: 'Cormorant Garamond, serif', background: 'linear-gradient(135deg, #ffffff 0%, #00d2ff 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
             Medicle
           </div>
         </div>
@@ -836,7 +835,7 @@ export default function Navbar() {
       </div>
 
       {/* Navigation Links */}
-      <div style={{ display: 'flex', gap: '2.5rem', alignItems: 'center' }}>
+      <div className="hidden xl:flex gap-6 xl:gap-[2.5rem] items-center">
         <NavLink href="/" pathname={pathname}>Home</NavLink>
         <NavLink href="/about" pathname={pathname}>About</NavLink>
 
