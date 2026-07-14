@@ -121,7 +121,7 @@ export default function RoadmapPage() {
           {/* Layer 1: The Deep Canvas - Universe Image */}
           <div className="absolute inset-0 z-0">
             <Image 
-              src="/universe2.jpg" 
+              src="/Universe-5.jpg" 
               alt="Universe Background" 
               fill
               className="object-cover object-top opacity-80"
