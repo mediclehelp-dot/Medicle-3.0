@@ -1503,7 +1503,6 @@ export default function Navbar() {
                         whileHover={{ scale: 1.01 }}
                         whileTap={{ scale: 0.99 }}
                         onClick={() => { playSynthTone('select'); handleLogout(); }}
-                        onMouseEnter={() => playSynthTone('hover')}
                         style={{
                           marginTop: '0.4rem', width: '100%', padding: '0.85rem', borderRadius: '14px',
                           background: 'rgba(255, 100, 100, 0.04)',
@@ -1515,6 +1514,7 @@ export default function Navbar() {
                           textTransform: 'uppercase', outline: 'none'
                         }}
                         onMouseEnter={(e) => {
+                          playSynthTone('hover');
                           e.currentTarget.style.background = 'rgba(255, 100, 100, 0.16)';
                           e.currentTarget.style.borderColor = 'rgba(255, 100, 100, 0.45)';
                           e.currentTarget.style.boxShadow = '0 8px 24px rgba(255, 100, 100, 0.15)';
