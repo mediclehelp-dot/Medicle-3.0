@@ -24,7 +24,7 @@ import {
   Layers
 } from "lucide-react";
 
-import HeroIllustration from '@/app/components/HeroIllustration';
+// HeroIllustration removed for lightweight performance on low-end hardware
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 
@@ -292,7 +292,16 @@ export default function CategoryExplorerClient({ categoryData, categorySlug }) {
               )}
             </motion.div>
 
-            <HeroIllustration type={categoryData.illustration || 'default'} />
+            <div className="w-full h-[320px] sm:h-[450px] lg:h-[650px] relative flex items-center justify-center overflow-hidden">
+              <img 
+                src="/constellation_moon_hero.jpg" 
+                alt="Medicle Constellation" 
+                className="max-w-full max-h-full object-contain opacity-80 mix-blend-screen"
+                style={{
+                  filter: 'drop-shadow(0 0 35px rgba(0, 210, 255, 0.2))'
+                }}
+              />
+            </div>
           </section>
 
           {/* CURRICULUM LAYOUT */}

@@ -34,7 +34,7 @@ import {
   BookOpenCheck
 } from 'lucide-react';
 
-import HeroIllustration from '@/app/components/HeroIllustration';
+// HeroIllustration removed for lightweight performance on low-end hardware
 
 // ============================================================================
 // DESIGN SYSTEM TOKENS
@@ -531,7 +531,16 @@ export default function LearningEngineClient({ lesson, curriculum, previous, nex
 
             {!isFocusMode && (
               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
-                <HeroIllustration type={lesson.interactive.widget} />
+                <div className="w-full h-[320px] sm:h-[450px] lg:h-[650px] relative flex items-center justify-center overflow-hidden">
+                  <img 
+                    src="/constellation_moon_hero.jpg" 
+                    alt="Medicle Constellation" 
+                    className="max-w-full max-h-full object-contain opacity-80 mix-blend-screen"
+                    style={{
+                      filter: 'drop-shadow(0 0 35px rgba(0, 210, 255, 0.2))'
+                    }}
+                  />
+                </div>
               </motion.div>
             )}
           </div>
