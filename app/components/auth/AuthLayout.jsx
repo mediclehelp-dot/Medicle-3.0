@@ -111,11 +111,16 @@ export default function AuthLayout({ children, eyebrow, onLogoClick }) {
           border: 1px solid rgba(255,255,255,0.12);
           border-radius: 12px;
           padding: 13px 14px;
-          font-size: 14.5px;
+          font-size: 16px;
           color: rgba(255,255,255,0.94);
           font-family: inherit;
           transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
           outline: none;
+        }
+        @media (min-width: 768px) {
+          .auth-input {
+            font-size: 14.5px;
+          }
         }
         .auth-input.has-icon-right { padding-right: 42px; }
         .auth-input::placeholder { color: rgba(255,255,255,0.32); }

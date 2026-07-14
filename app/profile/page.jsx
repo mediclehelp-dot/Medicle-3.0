@@ -563,7 +563,7 @@ const Profile = () => {
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         
-        .haikyuu-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4rem; max-width: 1350px; margin: 0 auto; padding: 7.5rem 2rem 3rem; align-items: start; }
+        .haikyuu-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4rem; max-width: 1350px; margin: 0 auto; padding: calc(7.5rem + env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-left)) 3rem max(1.5rem, env(safe-area-inset-right)); align-items: start; }
         
 
         /* Font styles */
@@ -580,7 +580,7 @@ const Profile = () => {
         .stat-gauge-value { width: 50px; text-align: right; font-size: 0.8rem; font-weight: 800; color: #ffffff; }
 
         /* Bottom Selection Cards */
-        .bottom-cards-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; max-width: 1350px; margin: 0 auto 5rem; padding: 0 2rem; position: relative; zIndex: 1; }
+        .bottom-cards-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; max-width: 1350px; margin: 0 auto 5rem; padding: 0 max(1.5rem, env(safe-area-inset-left)) 0 max(1.5rem, env(safe-area-inset-right)); position: relative; zIndex: 1; }
         .haikyuu-select-card { background: #111317; border: 1.5px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 1rem; display: flex; gap: 0.85rem; cursor: pointer; transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
         
         /* Bouncing Hover animations & glows */
@@ -619,6 +619,10 @@ const Profile = () => {
         @media (max-width: 950px) {
           .haikyuu-grid { grid-template-columns: 1fr; gap: 3rem; }
           .bottom-cards-panel { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 550px) {
+          .bottom-cards-panel { grid-template-columns: 1fr; }
+          .haikyuu-grid { padding-top: calc(6rem + env(safe-area-inset-top)); }
         }
       `}</style>
 
@@ -701,13 +705,13 @@ const Profile = () => {
                       if (e.key === 'Enter') saveEdit();
                       if (e.key === 'Escape') cancelEdit();
                     }}
+                    className="text-[16px] md:text-[0.82rem]"
                     style={{
                       background: 'transparent',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
                       borderRadius: '4px',
                       color: '#ff6f3c',
                       padding: '0.05rem 0.3rem',
-                      fontSize: '0.82rem',
                       fontWeight: 800,
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
@@ -779,6 +783,7 @@ const Profile = () => {
                     }
                     if (e.key === 'Escape') cancelEdit();
                   }}
+                  className="text-base md:text-[0.88rem]"
                   style={{
                     background: 'transparent',
                     border: '1px solid rgba(255, 255, 255, 0.15)',
@@ -787,7 +792,6 @@ const Profile = () => {
                     width: '100%',
                     outline: 'none',
                     padding: '0.2rem 0.5rem',
-                    fontSize: '0.88rem',
                     lineHeight: 1.7,
                     resize: 'none',
                     fontFamily: 'inherit'
