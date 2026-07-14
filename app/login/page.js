@@ -1,0 +1,37 @@
+'use client';
+
+import { Suspense } from 'react';
+import { useRouter } from 'next/navigation';
+import LoginPage from '../auth/LoginPage';
+
+const ROUTES = {
+  login: '/login',
+  'sign-up': '/signup',
+  'forgot-password': '/forgot-password',
+  'verify-email': '/verify-email',
+  home: '/',
+  dashboard: '/dashboard',
+};
+
+function LoginContent() {
+  const router = useRouter();
+
+  const handleNavigate = (screen, params) => {
+    const path = ROUTES[screen] ?? '/login';
+    if (screen === 'verify-email' && params?.email) {
+      router.push(`${path}?email=${encodeURIComponent(params.email)}`);
+      return;
+    }
+    router.push(path);
+  };
+
+  return <LoginPage onNavigate={handleNavigate} onAuthSuccess={() => {}} />;
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <LoginContent />
+    </Suspense>
+  );
+}
