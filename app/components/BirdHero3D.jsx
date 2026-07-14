@@ -351,6 +351,8 @@ export default function BirdHero3D() {
         }}
       >
         <Canvas 
+          dpr={[1, 1.5]}
+          performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }} 
           style={{ background: "transparent" }}
           camera={{ position: [0, 0, 10], fov: 45 }}

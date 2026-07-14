@@ -1,4 +1,3 @@
-import CursorRipple from "./components/Effects/CursorRipple";
 import CookieBanner from "./components/CookieBanner";
 import GlobalSFXProvider from "./components/GlobalSFXProvider";
 import { AuthProvider } from "@/app/providers/AuthProvider";
@@ -32,7 +31,6 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
   <AuthProvider>
-    <CursorRipple />
     <CookieBanner />
     <GlobalSFXProvider />
     {children}

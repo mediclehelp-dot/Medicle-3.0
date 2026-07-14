@@ -167,9 +167,11 @@ export default function HeroIllustration3D({ type }) {
         }}
       >
         <Canvas 
-          gl={{ alpha: true, antialias: false }} 
+          dpr={[1, 1.5]}
+          performance={{ min: 0.5 }}
+          gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }} 
           style={{ background: "transparent" }}
-          camera={{ position: [0, 0, 10], fov: 40 }}
+          camera={{ position: [0, 0, 10], fov: 45 }}
           onCreated={({ gl }) => {
             gl.setClearColor(0x000000, 0);
             // Allow the first frame to render (compiling shaders and uploading textures) invisibly
