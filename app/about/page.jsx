@@ -6,7 +6,7 @@ import { motion, useSpring, useTransform } from 'framer-motion';
 import { FileText, Video, Book, Brain, LayoutDashboard, Activity, Layers, MessageCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import BirdHero3D from '../components/BirdHero3D';
+// BirdHero3D removed for lightweight performance on low-end hardware
 
 const ACCENT = '#00d2ff';
 const SLOW_EASE = [0.16, 1, 0.3, 1];
@@ -294,15 +294,22 @@ const AboutPage = () => {
             </a>
           </motion.div>
 
-          {/* Right: BirdHero3D */}
+          {/* Right: Static Constellation Bird Fallback (No CPU/GPU Overhead) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             transition={{ duration: 2, delay: 0.3, ease: SLOW_EASE }}
             className="h-[300px] sm:h-[450px] md:h-[600px] lg:h-[800px] lg:ml-[-5%] w-full relative flex items-center justify-center"
           >
-            <div style={{ width: '100%', height: '100%', transform: 'scale(1.2)' }}>
-              <BirdHero3D />
+            <div style={{ width: '100%', height: '100%', transform: 'scale(1.1)' }} className="flex items-center justify-center">
+              <img 
+                src="/constellation_bird_hero.jpg" 
+                alt="Medicle Bird Constellation" 
+                className="max-w-full max-h-full object-contain opacity-80 mix-blend-screen"
+                style={{
+                  filter: 'drop-shadow(0 0 25px rgba(0, 210, 255, 0.25))'
+                }}
+              />
             </div>
           </motion.div>
 

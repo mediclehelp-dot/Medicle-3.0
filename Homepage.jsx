@@ -7,7 +7,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import { ArrowRight, BookOpen, Brain, Stethoscope, LineChart, Search, Target, CheckCircle2, Layers } from 'lucide-react';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
-import NeuralHero3D from '@/app/components/NeuralHero3D';
+// NeuralHero3D removed for lightweight performance on low-end hardware
 
 // Reusable scroll reveal component
 const FadeIn = ({ children, delay = 0, y = 30, className = "" }) => (
@@ -138,9 +138,16 @@ export default function Homepage() {
               }}
             />
             
-            {/* Layer 6: Constellation Artwork */}
-            <div className="relative z-10 w-full h-full">
-              <NeuralHero3D />
+            {/* Layer 6: Static Constellation Artwork (No CPU/GPU Overhead) */}
+            <div className="relative z-10 w-full h-full flex items-center justify-center">
+              <img 
+                src="/constellation_neural_hero.jpg" 
+                alt="Medicle Neural Constellation" 
+                className="max-w-full max-h-full object-contain opacity-80 mix-blend-screen"
+                style={{
+                  filter: 'drop-shadow(0 0 35px rgba(0, 210, 255, 0.25))'
+                }}
+              />
             </div>
           </div>
           
