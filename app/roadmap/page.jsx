@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
 import {
   CheckCircle2,
   Activity,
@@ -31,6 +31,79 @@ const FadeIn = ({ children, delay = 0, y = 20, className = "" }) => (
     {children}
   </motion.div>
 );
+
+// Reusable card with subtle pointer-tracking moving border and background glow
+const GlowCard = ({ children, color = '#00d2ff', className = "", style = {}, onClick }) => {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  function handleMouseMove({ currentTarget, clientX, clientY }) {
+    const { left, top } = currentTarget.getBoundingClientRect();
+    mouseX.set(clientX - left);
+    mouseY.set(clientY - top);
+  }
+
+  const getRgb = (hex) => {
+    if (hex === '#10b981') return '16, 185, 129';
+    if (hex === '#00d2ff') return '0, 210, 255';
+    if (hex === '#ffffff') return '255, 255, 255';
+    if (hex === '#a855f7') return '168, 85, 247';
+    return '0, 210, 255';
+  };
+
+  const rgbColor = getRgb(color);
+
+  return (
+    <motion.div
+      onMouseMove={handleMouseMove}
+      onClick={onClick}
+      whileHover={{ y: -6, scale: 1.01 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+      className={`group relative bg-white/[0.01] border border-white/5 rounded-2xl overflow-hidden shadow-[0_4px_30px_rgba(0,0,0,0.3)] backdrop-blur-sm transition-colors duration-300 cursor-pointer ${className}`}
+      style={style}
+    >
+      {/* Background glow tracker */}
+      <motion.div
+        className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition duration-300"
+        style={{
+          background: useMotionTemplate`
+            radial-gradient(
+              300px circle at ${mouseX}px ${mouseY}px,
+              rgba(${rgbColor}, 0.12),
+              transparent 80%
+            )
+          `
+        }}
+      />
+
+      {/* Border glow tracker */}
+      <motion.div
+        className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition duration-300 z-10"
+        style={{
+          border: '1px solid transparent',
+          backgroundImage: useMotionTemplate`
+            radial-gradient(
+              250px circle at ${mouseX}px ${mouseY}px,
+              rgba(${rgbColor}, 0.55),
+              transparent 80%
+            )
+          `,
+          backgroundOrigin: 'border-box',
+          backgroundClip: 'border-box',
+          WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor',
+          maskComposite: 'exclude',
+        }}
+      />
+
+      {/* Card Content */}
+      <div className="relative z-20 h-full flex flex-col justify-between">
+        {children}
+      </div>
+    </motion.div>
+  );
+};
 
 const timelineData = [
   {
@@ -253,17 +326,9 @@ export default function RoadmapPage() {
                     {/* Card Column */}
                     <div className={`w-full md:w-[calc(50%-40px)] pl-16 md:pl-0 ${isEven ? 'md:pr-12' : 'md:pl-12'}`}>
                       <FadeIn delay={idx * 0.1}>
-                        <motion.div 
-                          whileHover={{ 
-                            y: -8, 
-                            scale: 1.02, 
-                            borderColor: stage.color, 
-                            backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                            boxShadow: `0 20px 40px ${stage.color}15, inset 0 0 20px ${stage.color}08`
-                          }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                          className="bg-white/[0.01] border border-white/5 rounded-2xl p-8 shadow-[0_4px_30px_rgba(0,0,0,0.3)] backdrop-blur-sm relative cursor-pointer"
+                        <GlowCard 
+                          color={stage.color}
+                          className="p-8"
                           style={{
                             borderTopColor: stage.color + '30',
                           }}
@@ -295,7 +360,7 @@ export default function RoadmapPage() {
                               </div>
                             ))}
                           </div>
-                        </motion.div>
+                        </GlowCard>
                       </FadeIn>
                     </div>
 
@@ -333,20 +398,10 @@ export default function RoadmapPage() {
                 const IconComp = card.icon;
                 return (
                   <FadeIn key={i} delay={i * 0.05}>
-                    <motion.div 
-                      whileHover={{ 
-                        y: -8, 
-                        scale: 1.02, 
-                        borderColor: 'rgba(0, 210, 255, 0.35)', 
-                        backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                        boxShadow: '0 20px 40px rgba(0, 210, 255, 0.08), inset 0 0 20px rgba(0, 210, 255, 0.04)'
-                      }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                      className="h-full bg-white/[0.01] border border-white/5 rounded-2xl p-6 flex flex-col shadow-[0_4px_30px_rgba(0,0,0,0.2)] relative overflow-hidden group cursor-pointer"
+                    <GlowCard 
+                      color="#00d2ff"
+                      className="p-6 flex flex-col h-full"
                     >
-                      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#00d2ff]/20 to-transparent" />
-                      
                       <div className="mb-6">
                         <div className="w-10 h-10 rounded-xl bg-[#00d2ff]/10 border border-[#00d2ff]/20 flex items-center justify-center relative">
                           <IconComp size={18} color="#00d2ff" />
@@ -356,7 +411,7 @@ export default function RoadmapPage() {
                       
                       <h3 className="text-white font-medium text-lg mb-3">{card.title}</h3>
                       <p className="text-gray-400 text-sm font-light leading-relaxed">{card.desc}</p>
-                    </motion.div>
+                    </GlowCard>
                   </FadeIn>
                 );
               })}
@@ -390,23 +445,15 @@ export default function RoadmapPage() {
                 { title: 'General Feedback', desc: 'Tell us what you enjoy and what could be improved.' }
               ].map((card, i) => (
                 <FadeIn key={i} delay={i * 0.05}>
-                  <motion.div
+                  <GlowCard
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    whileHover={{ 
-                      y: -8, 
-                      scale: 1.02, 
-                      borderColor: 'rgba(0, 210, 255, 0.35)', 
-                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                      boxShadow: '0 20px 40px rgba(0, 210, 255, 0.08), inset 0 0 20px rgba(0, 210, 255, 0.04)'
-                    }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                    className="h-full bg-white/[0.01] border border-white/5 rounded-2xl p-6 text-center cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.4)] group"
+                    color="#00d2ff"
+                    className="p-6 text-center h-full flex flex-col justify-center"
                   >
                     <h3 className="text-white font-medium text-lg mb-3 group-hover:text-[#00d2ff] transition-colors">{card.title}</h3>
                     <div className="h-[1px] w-8 bg-[#00d2ff]/30 mx-auto mb-4" />
                     <p className="text-gray-400 text-sm font-light leading-relaxed">{card.desc}</p>
-                  </motion.div>
+                  </GlowCard>
                 </FadeIn>
               ))}
             </div>
