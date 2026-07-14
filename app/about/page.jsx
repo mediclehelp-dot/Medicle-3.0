@@ -134,7 +134,7 @@ export default function AboutPage() {
         {/* =========================================
             SECTION 1: HERO
         ========================================= */}
-        <section className="relative w-full min-h-[100vh] flex flex-col items-center pt-32 px-6">
+        <section className="relative w-full min-h-[75dvh] flex flex-col items-center justify-center pt-32 px-6 pb-20">
           {/* Layer 1: The Deep Canvas - Universe Image */}
           <div className="absolute inset-0 z-0">
             <Image 
@@ -165,7 +165,7 @@ export default function AboutPage() {
           />
 
           {/* TEXT CONTENT: Upper Center (Layer 7) */}
-          <div className="relative z-20 w-full max-w-5xl mx-auto text-center flex flex-col items-center mt-8 mb-12">
+          <div className="relative z-20 w-full max-w-5xl mx-auto text-center flex flex-col items-center mt-8">
             <FadeIn>
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-semibold tracking-tight text-white mb-8 leading-[1.15]">
                 Every great idea <br className="hidden md:block" />
@@ -202,27 +202,6 @@ export default function AboutPage() {
                 </a>
               </div>
             </FadeIn>
-          </div>
-
-          {/* ARTWORK: Centered/Offset Below */}
-          <div className="relative z-10 w-full max-w-4xl mx-auto h-[300px] min-[480px]:h-[420px] md:h-[560px] xl:h-[700px] mt-4 flex items-center justify-center">
-            <div 
-              className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none z-0"
-              style={{
-                background: 'radial-gradient(circle, rgba(0, 210, 255, 0.05) 0%, rgba(0, 210, 255, 0) 70%)',
-                filter: 'blur(40px)'
-              }}
-            />
-            <div className="relative z-10 w-full h-full flex items-center justify-center">
-              <img 
-                src="/constellation_bird_hero.jpg" 
-                alt="Medicle Bird Constellation" 
-                className="max-w-full max-h-full object-contain opacity-80 mix-blend-screen"
-                style={{
-                  filter: 'drop-shadow(0 0 25px rgba(0, 210, 255, 0.25))'
-                }}
-              />
-            </div>
           </div>
           
           {/* Fading bottom edge into next section */}
