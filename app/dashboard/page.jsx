@@ -255,7 +255,7 @@ const Dashboard = () => {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: smooth; background-color: #050608; }
 
         @keyframes gradientDrift {
@@ -504,11 +504,12 @@ const Dashboard = () => {
 
       <Navbar />
 
-      {/* ══════════════════════════════════════════════════════
-          HERO  — 70vh
-      ══════════════════════════════════════════════════════ */}
-      <section 
-        className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-[4.5rem] pt-[calc(8rem+env(safe-area-inset-top))] px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+      <main className="relative w-full max-w-[1340px] mx-auto z-10 flex flex-col gap-6">
+        {/* ══════════════════════════════════════════════════════
+            HERO  — 70vh
+        ══════════════════════════════════════════════════════ */}
+        <section 
+          className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-[4.5rem] pt-[calc(8rem+env(safe-area-inset-top))] px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
         style={{
           position: 'relative', minHeight: '80dvh',
           alignItems: 'center', paddingBottom: 'clamp(5rem, 9vw, 7rem)', zIndex: 2,
@@ -1173,12 +1174,14 @@ const Dashboard = () => {
         </motion.div>
       </section>
 
+      </main>
+
       {/* ════════════════════════════════════════
           FOOTER
       ════════════════════════════════════════ */}
       <footer 
         className="flex flex-col sm:flex-row justify-between items-center flex-wrap gap-4 px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] py-[2.5rem]"
-        style={{ position: 'relative', zIndex: 2, borderTop: '1px solid rgba(0,210,255,0.07)', background: '#050608' }}
+        style={{ position: 'relative', zIndex: 2, borderTop: '1px solid rgba(0,210,255,0.07)', background: '#050608', maxWidth: '1340px', margin: '0 auto' }}
       >
         <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.25)', letterSpacing: '0.04em' }}>
           medicle © 2026. Designed for ASLP Excellence.

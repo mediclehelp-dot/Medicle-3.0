@@ -561,7 +561,7 @@ const Profile = () => {
       {/* ── Stylesheet Overlays matching Haikyuu reference ── */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
         
         .haikyuu-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4rem; max-width: 1350px; margin: 0 auto; padding: calc(7.5rem + env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-left)) 3rem max(1.5rem, env(safe-area-inset-right)); align-items: start; }
         

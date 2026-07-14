@@ -76,6 +76,7 @@ export const SidebarToggle = ({ isOpen, onClick }) => {
       aria-label={isOpen ? 'Close menu' : 'Open menu'}
       aria-expanded={isOpen}
       aria-controls="medicle-sidebar"
+      className="xl:hidden"
       style={{
         position: 'relative',
         width: '22px',
