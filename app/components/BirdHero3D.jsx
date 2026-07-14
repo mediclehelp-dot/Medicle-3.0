@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Line, Stars, Float } from '@react-three/drei';
+import { Line, Stars, Float, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
@@ -296,14 +296,14 @@ function ConstellationLine({ data, prefersReducedMotion = false }) {
   );
 }
 
-function BirdInstallation({ prefersReducedMotion = false }) {
+function BirdInstallation({ prefersReducedMotion = false, lowPower = false }) {
   const groupRef = useRef();
 
   // Procedurally generate the constellation exactly once
   const { nodes, lines } = useMemo(() => {
-    // Generate fewer particles on mobile viewports
+    // Generate fewer particles on mobile/low-power viewports
     const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
-    const densityFactor = isMobileDevice ? 0.4 : 1.0;
+    const densityFactor = lowPower ? 0.25 : (isMobileDevice ? 0.4 : 1.0);
 
     const head = generateBirdHead(Math.round(60 * densityFactor));
     const body = generateBirdBody(Math.round(250 * densityFactor));
@@ -314,7 +314,7 @@ function BirdInstallation({ prefersReducedMotion = false }) {
     const allLines = generateConnections(allNodes);
 
     return { nodes: allNodes, lines: allLines };
-  }, []);
+  }, [lowPower]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -377,10 +377,11 @@ function AnimatedBloom() {
 
 export default function BirdHero3D() {
   const [isReady, setIsReady] = useState(false);
+  const [lowPower, setLowPower] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
-  const starsCount = isMobileDevice ? 800 : 2000;
+  const starsCount = lowPower ? 200 : (isMobileDevice ? 800 : 2000);
 
   return (
     <div 
@@ -394,7 +395,7 @@ export default function BirdHero3D() {
         }}
       >
         <Canvas 
-          dpr={isMobileDevice ? [1, 1.25] : [1, 1.5]}
+          dpr={lowPower ? 1 : (isMobileDevice ? [1, 1.25] : [1, 1.5])}
           performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }} 
           style={{ background: "transparent" }}
@@ -404,17 +405,21 @@ export default function BirdHero3D() {
             setTimeout(() => setIsReady(true), 150);
           }}
         >
+          <PerformanceMonitor onDecline={() => setLowPower(true)} />
           <AdaptiveCamera />
           {/* Ambient space remains but pushed further back */}
           <Stars radius={100} depth={50} count={starsCount} factor={2} saturation={0} fade speed={prefersReducedMotion ? 0 : 0.2} />
           
           <Float speed={prefersReducedMotion ? 0 : 0.2} rotationIntensity={prefersReducedMotion ? 0 : 0.05} floatIntensity={prefersReducedMotion ? 0 : 0.1}>
-            <BirdInstallation prefersReducedMotion={prefersReducedMotion} />
+            <BirdInstallation prefersReducedMotion={prefersReducedMotion} lowPower={lowPower} />
           </Float>
 
-          <EffectComposer disableNormalPass alpha={true}>
-            <AnimatedBloom />
-          </EffectComposer>
+          {/* Conditional post-processing: disabled on low-power systems */}
+          {!lowPower && (
+            <EffectComposer disableNormalPass alpha={true}>
+              <AnimatedBloom />
+            </EffectComposer>
+          )}
         </Canvas>
       </div>
     </div>

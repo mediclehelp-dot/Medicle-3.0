@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Line, Stars, Float } from '@react-three/drei';
+import { Line, Stars, Float, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
@@ -364,13 +364,13 @@ function ConstellationLine({ data, prefersReducedMotion = false }) {
 }
 
 /* ─── Main installation group ─── */
-function NeuralInstallation({ prefersReducedMotion = false }) {
+function NeuralInstallation({ prefersReducedMotion = false, lowPower = false }) {
   const groupRef = useRef();
 
   const { nodes, lines } = useMemo(() => {
     // Generate fewer particles on mobile viewports to save memory/processing
     const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
-    const densityFactor = isMobileDevice ? 0.45 : 1.0;
+    const densityFactor = lowPower ? 0.25 : (isMobileDevice ? 0.45 : 1.0);
 
     const silhouette = generateSilhouette(Math.round(350 * densityFactor));
     const brain = generateBrainNetwork(Math.round(400 * densityFactor));
@@ -385,7 +385,7 @@ function NeuralInstallation({ prefersReducedMotion = false }) {
     const allLines = [...brainLines, ...pathLines];
 
     return { nodes: allNodes, lines: allLines };
-  }, []);
+  }, [lowPower]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -439,10 +439,11 @@ function AnimatedBloom() {
 /* ─── Exported canvas ─── */
 export default function NeuralHero3D() {
   const [isReady, setIsReady] = useState(false);
+  const [lowPower, setLowPower] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
-  const starsCount = isMobileDevice ? 600 : 1500;
+  const starsCount = lowPower ? 150 : (isMobileDevice ? 600 : 1500);
 
   return (
     <div
@@ -456,7 +457,7 @@ export default function NeuralHero3D() {
         }}
       >
         <Canvas
-          dpr={isMobileDevice ? [1, 1.25] : [1, 1.5]}
+          dpr={lowPower ? 1 : (isMobileDevice ? [1, 1.25] : [1, 1.5])}
           performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }}
           style={{ background: 'transparent' }}
@@ -466,16 +467,20 @@ export default function NeuralHero3D() {
             setTimeout(() => setIsReady(true), 200);
           }}
         >
+          <PerformanceMonitor onDecline={() => setLowPower(true)} />
           <AdaptiveCamera />
           <Stars radius={100} depth={50} count={starsCount} factor={2} saturation={0} fade speed={prefersReducedMotion ? 0 : 0.2} />
           
           <Float speed={prefersReducedMotion ? 0 : 0.15} rotationIntensity={prefersReducedMotion ? 0 : 0.04} floatIntensity={prefersReducedMotion ? 0 : 0.08}>
-            <NeuralInstallation prefersReducedMotion={prefersReducedMotion} />
+            <NeuralInstallation prefersReducedMotion={prefersReducedMotion} lowPower={lowPower} />
           </Float>
 
-          <EffectComposer disableNormalPass alpha>
-            <AnimatedBloom />
-          </EffectComposer>
+          {/* Conditional post-processing: disabled on low-power systems */}
+          {!lowPower && (
+            <EffectComposer disableNormalPass alpha>
+              <AnimatedBloom />
+            </EffectComposer>
+          )}
         </Canvas>
       </div>
     </div>

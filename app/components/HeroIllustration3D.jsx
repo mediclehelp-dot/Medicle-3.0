@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Line, Stars, Float } from '@react-three/drei';
+import { Line, Stars, Float, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
@@ -109,7 +109,7 @@ function ConstellationLine({ start, end, delay, duration, dashed = false, color 
   );
 }
 
-function ConstellationGroup({ type, prefersReducedMotion = false }) {
+function ConstellationGroup({ type, prefersReducedMotion = false, lowPower = false }) {
   const groupRef = useRef();
   const data = useMemo(() => constellations3D[type] || constellations3D['basic-audiology'], [type]);
 
@@ -139,7 +139,8 @@ function ConstellationGroup({ type, prefersReducedMotion = false }) {
         <StarNode key={node.id} position={node.position} size={node.size} delay={node.delay} color={node.color} prefersReducedMotion={prefersReducedMotion} />
       ))}
       
-      {data.ambient && data.ambient.map((node, i) => (
+      {/* Skip ambient background stars entirely on low power to maximize performance */}
+      {!lowPower && data.ambient && data.ambient.map((node, i) => (
         <StarNode key={`amb-${i}`} position={node.position} size={node.size} delay={0} color={node.color} isBackground={true} prefersReducedMotion={prefersReducedMotion} />
       ))}
       
@@ -168,7 +169,6 @@ function AnimatedBloom() {
   
   useFrame((state, delta) => {
     if (bloomRef.current) {
-      // Easing bloom intensity from 0 to 2.5 over the first second
       easing.damp(bloomRef.current, 'intensity', 2.5, 0.8, delta);
     }
   });
@@ -186,10 +186,11 @@ function AnimatedBloom() {
 
 export default function HeroIllustration3D({ type }) {
   const [isReady, setIsReady] = useState(false);
+  const [lowPower, setLowPower] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
-  const starsCount = isMobileDevice ? 1200 : 3500;
+  const starsCount = lowPower ? 400 : (isMobileDevice ? 1200 : 3500);
 
   return (
     <div 
@@ -203,7 +204,7 @@ export default function HeroIllustration3D({ type }) {
         }}
       >
         <Canvas 
-          dpr={isMobileDevice ? [1, 1.5] : [1, 2]}
+          dpr={lowPower ? 1 : (isMobileDevice ? [1, 1.5] : [1, 2])}
           performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }} 
           style={{ background: "transparent" }}
@@ -213,20 +214,23 @@ export default function HeroIllustration3D({ type }) {
             setTimeout(() => setIsReady(true), 150);
           }}
         >
+          <PerformanceMonitor onDecline={() => setLowPower(true)} />
           <AdaptiveCamera />
           {/* Deep space atmosphere */}
           <Stars radius={100} depth={50} count={starsCount} factor={3} saturation={0} fade speed={prefersReducedMotion ? 0 : 0.5} />
           
           <Float speed={prefersReducedMotion ? 0 : 0.5} rotationIntensity={prefersReducedMotion ? 0 : 0.2} floatIntensity={prefersReducedMotion ? 0 : 0.5}>
-            <ConstellationGroup type={type} prefersReducedMotion={prefersReducedMotion} />
+            <ConstellationGroup type={type} prefersReducedMotion={prefersReducedMotion} lowPower={lowPower} />
           </Float>
 
-          {/* Post Processing Pipeline for true cinematic bloom and film grain */}
-          <EffectComposer disableNormalPass>
-            <AnimatedBloom />
-            <Noise opacity={0.025} />
-            <Vignette eskil={false} offset={0.1} darkness={1.1} />
-          </EffectComposer>
+          {/* Post Processing Pipeline - disabled on low power */}
+          {!lowPower && (
+            <EffectComposer disableNormalPass>
+              <AnimatedBloom />
+              <Noise opacity={0.025} />
+              <Vignette eskil={false} offset={0.1} darkness={1.1} />
+            </EffectComposer>
+          )}
         </Canvas>
       </div>
     </div>
