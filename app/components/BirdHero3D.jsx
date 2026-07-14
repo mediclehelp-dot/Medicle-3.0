@@ -1,11 +1,39 @@
 'use client';
 
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Line, Stars, Float } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
 import { easing } from 'maath';
+
+function AdaptiveCamera() {
+  const { camera, size } = useThree();
+  
+  useEffect(() => {
+    const aspect = size.width / size.height;
+    const defaultZ = 10;
+    const targetZ = aspect < 1 ? defaultZ / aspect : defaultZ;
+    camera.position.z = targetZ;
+    camera.updateProjectionMatrix();
+  }, [size.width, size.height, camera]);
+
+  return null;
+}
+
+function usePrefersReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mediaQuery.matches);
+    const listener = (event) => setPrefersReducedMotion(event.matches);
+    mediaQuery.addEventListener('change', listener);
+    return () => mediaQuery.removeEventListener('change', listener);
+  }, []);
+
+  return prefersReducedMotion;
+}
 
 // --- MATH UTILS ---
 function randomGaussian() {
@@ -46,6 +74,7 @@ function generateBirdBody(count) {
   return nodes;
 }
 
+// --- WINGS WIDE LAYOUT ---
 function generateBirdWings(count) {
   const nodes = [];
   for (let i = 0; i < count; i++) {
@@ -176,7 +205,7 @@ function generateConnections(nodes) {
 
 // --- COMPONENTS ---
 
-function StarNode({ nodeData }) {
+function StarNode({ nodeData, prefersReducedMotion = false }) {
   const meshRef = useRef();
   const twinkleOffset = useMemo(() => Math.random() * 100, []);
   
@@ -188,8 +217,8 @@ function StarNode({ nodeData }) {
       } else {
         const progress = Math.min((t - nodeData.delay) / 2.0, 1.0);
         
-        // Twinkle (calmer, elegant)
-        const twinkle = (Math.sin(t * 0.8 + twinkleOffset) * 0.2) + 
+        // Twinkle (calmer, elegant - skip if prefers reduced motion)
+        const twinkle = prefersReducedMotion ? 1.0 : (Math.sin(t * 0.8 + twinkleOffset) * 0.2) + 
                         (Math.sin(t * 0.4 + twinkleOffset) * 0.1) + 0.8;
         
         // Appear smoothly
@@ -198,12 +227,14 @@ function StarNode({ nodeData }) {
         // Breathing animation logic based on node type
         let pulseGlow = 1;
         
-        if (nodeData.type === 'cochlea') {
-          pulseGlow = 1 + Math.max(0, Math.sin(t * 1.5) * 0.3);
-        }
+        if (!prefersReducedMotion) {
+          if (nodeData.type === 'cochlea') {
+            pulseGlow = 1 + Math.max(0, Math.sin(t * 1.5) * 0.3);
+          }
 
-        if (nodeData.type === 'brain' && t > 10) {
-          pulseGlow = 1 + (Math.sin(t * 0.5 + twinkleOffset * 0.05) * 0.15);
+          if (nodeData.type === 'brain' && t > 10) {
+            pulseGlow = 1 + (Math.sin(t * 0.5 + twinkleOffset * 0.05) * 0.15);
+          }
         }
         
         const baseSize = 0.025; 
@@ -227,7 +258,7 @@ function StarNode({ nodeData }) {
   );
 }
 
-function ConstellationLine({ data }) {
+function ConstellationLine({ data, prefersReducedMotion = false }) {
   const lineRef = useRef();
   const length = useMemo(() => new THREE.Vector3(...data.source).distanceTo(new THREE.Vector3(...data.target)), [data]);
 
@@ -238,7 +269,7 @@ function ConstellationLine({ data }) {
         lineRef.current.material.opacity = 0;
         lineRef.current.material.dashOffset = length;
       } else {
-        const progress = Math.min((t - data.delay) / 1.5, 1.0);
+        const progress = prefersReducedMotion ? 1.0 : Math.min((t - data.delay) / 1.5, 1.0);
         // Extremely faint connections. The stars define the shape.
         const targetOpacity = data.type === 'path' ? 0.05 : 0.02; 
         easing.damp(lineRef.current.material, 'opacity', targetOpacity, 0.2, delta);
@@ -265,15 +296,19 @@ function ConstellationLine({ data }) {
   );
 }
 
-function BirdInstallation() {
+function BirdInstallation({ prefersReducedMotion = false }) {
   const groupRef = useRef();
 
   // Procedurally generate the constellation exactly once
   const { nodes, lines } = useMemo(() => {
-    const head = generateBirdHead(60);
-    const body = generateBirdBody(250);
-    const wings = generateBirdWings(300);
-    const tail = generateBirdTail(100);
+    // Generate fewer particles on mobile viewports
+    const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
+    const densityFactor = isMobileDevice ? 0.4 : 1.0;
+
+    const head = generateBirdHead(Math.round(60 * densityFactor));
+    const body = generateBirdBody(Math.round(250 * densityFactor));
+    const wings = generateBirdWings(Math.round(300 * densityFactor));
+    const tail = generateBirdTail(Math.round(100 * densityFactor));
     
     const allNodes = [...head, ...body, ...wings, ...tail];
     const allLines = generateConnections(allNodes);
@@ -284,35 +319,39 @@ function BirdInstallation() {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (groupRef.current) {
-       // Calm, subtle cinematic sway (bird flying)
-       const swayY = Math.sin(t * 0.5) * 0.1;
-       const swayX = Math.cos(t * 0.3) * 0.05;
-       easing.damp3(
-         groupRef.current.rotation,
-         [swayX, t * 0.05, swayY], // Rotates slowly on Y axis
-         0.5,
-         delta
-       );
-       
-       // Simulate gentle flying bob
-       easing.damp3(
-         groupRef.current.position,
-         [0, -0.5 + Math.sin(t * 1.5) * 0.2, 0],
-         0.5,
-         delta
-       );
+       if (prefersReducedMotion) {
+         groupRef.current.rotation.set(0, 0, 0);
+         groupRef.current.position.set(0, -0.5, 0);
+       } else {
+         // Calm, subtle cinematic sway (bird flying)
+         const swayY = Math.sin(t * 0.5) * 0.1;
+         const swayX = Math.cos(t * 0.3) * 0.05;
+         easing.damp3(
+           groupRef.current.rotation,
+           [swayX, t * 0.05, swayY], // Rotates slowly on Y axis
+           0.5,
+           delta
+         );
+         
+         // Simulate gentle flying bob
+         easing.damp3(
+           groupRef.current.position,
+           [0, -0.5 + Math.sin(t * 1.5) * 0.2, 0],
+           0.5,
+           delta
+         );
+       }
     }
   });
 
   return (
     <group ref={groupRef} position={[0, -0.5, 0]}>
-      {/* Layer 6: Primary Constellation Artwork */}
       {nodes.map(node => (
-        <StarNode key={node.id} nodeData={node} />
+        <StarNode key={node.id} nodeData={node} prefersReducedMotion={prefersReducedMotion} />
       ))}
       
       {lines.map((line, idx) => (
-        <ConstellationLine key={`line-${idx}`} data={line} />
+        <ConstellationLine key={`line-${idx}`} data={line} prefersReducedMotion={prefersReducedMotion} />
       ))}
     </group>
   );
@@ -338,6 +377,10 @@ function AnimatedBloom() {
 
 export default function BirdHero3D() {
   const [isReady, setIsReady] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
+  const starsCount = isMobileDevice ? 800 : 2000;
 
   return (
     <div 
@@ -351,7 +394,7 @@ export default function BirdHero3D() {
         }}
       >
         <Canvas 
-          dpr={[1, 1.5]}
+          dpr={isMobileDevice ? [1, 1.25] : [1, 1.5]}
           performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }} 
           style={{ background: "transparent" }}
@@ -361,11 +404,12 @@ export default function BirdHero3D() {
             setTimeout(() => setIsReady(true), 150);
           }}
         >
+          <AdaptiveCamera />
           {/* Ambient space remains but pushed further back */}
-          <Stars radius={100} depth={50} count={2000} factor={2} saturation={0} fade speed={0.2} />
+          <Stars radius={100} depth={50} count={starsCount} factor={2} saturation={0} fade speed={prefersReducedMotion ? 0 : 0.2} />
           
-          <Float speed={0.2} rotationIntensity={0.05} floatIntensity={0.1}>
-            <BirdInstallation />
+          <Float speed={prefersReducedMotion ? 0 : 0.2} rotationIntensity={prefersReducedMotion ? 0 : 0.05} floatIntensity={prefersReducedMotion ? 0 : 0.1}>
+            <BirdInstallation prefersReducedMotion={prefersReducedMotion} />
           </Float>
 
           <EffectComposer disableNormalPass alpha={true}>

@@ -1,11 +1,39 @@
 'use client';
 
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Line, Stars, Float } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
 import { easing } from 'maath';
+
+function AdaptiveCamera() {
+  const { camera, size } = useThree();
+  
+  useEffect(() => {
+    const aspect = size.width / size.height;
+    const defaultZ = 10;
+    const targetZ = aspect < 1 ? defaultZ / aspect : defaultZ;
+    camera.position.z = targetZ;
+    camera.updateProjectionMatrix();
+  }, [size.width, size.height, camera]);
+
+  return null;
+}
+
+function usePrefersReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mediaQuery.matches);
+    const listener = (event) => setPrefersReducedMotion(event.matches);
+    mediaQuery.addEventListener('change', listener);
+    return () => mediaQuery.removeEventListener('change', listener);
+  }, []);
+
+  return prefersReducedMotion;
+}
 
 /* ─── Math utilities ─── */
 function randomGaussian() {
@@ -229,11 +257,15 @@ function generatePathwayConnections(nodes) {
 }
 
 /* ─── Signal particles that travel along pathways ─── */
-function TravelingSignal({ curve, speed = 0.3, delay = 0, color = '#00d2ff' }) {
+function TravelingSignal({ curve, speed = 0.3, delay = 0, color = '#00d2ff', prefersReducedMotion = false }) {
   const meshRef = useRef();
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (!meshRef.current) return;
+    if (prefersReducedMotion) {
+      meshRef.current.scale.setScalar(0);
+      return;
+    }
     const adjusted = ((t - delay) * speed) % 1;
     const pt = curve.getPoint(Math.abs(adjusted));
     meshRef.current.position.copy(pt);
@@ -249,7 +281,7 @@ function TravelingSignal({ curve, speed = 0.3, delay = 0, color = '#00d2ff' }) {
 }
 
 /* ─── Star Node (individual, for lines & special nodes) ─── */
-function StarNode({ nodeData }) {
+function StarNode({ nodeData, prefersReducedMotion = false }) {
   const meshRef = useRef();
   const twinkleOffset = useMemo(() => Math.random() * 100, []);
 
@@ -260,17 +292,19 @@ function StarNode({ nodeData }) {
       meshRef.current.scale.setScalar(0);
     } else {
       const progress = Math.min((t - nodeData.delay) / 2.0, 1.0);
-      const twinkle = Math.sin(t * 0.8 + twinkleOffset) * 0.2 + Math.sin(t * 0.4 + twinkleOffset) * 0.1 + 0.8;
+      const twinkle = prefersReducedMotion ? 1.0 : Math.sin(t * 0.8 + twinkleOffset) * 0.2 + Math.sin(t * 0.4 + twinkleOffset) * 0.1 + 0.8;
       const fade = Math.pow(progress, 2.0);
       let pulseGlow = 1;
-      if (nodeData.type === 'cochlea') {
-        pulseGlow = 1 + Math.max(0, Math.sin(t * 1.5 - nodeData.theta * 0.5) * 0.3);
-      }
-      if (nodeData.type === 'brain' && t > 10) {
-        pulseGlow = 1 + Math.sin(t * 0.5 + twinkleOffset * 0.05) * 0.15;
-      }
-      if (nodeData.type === 'speech' && t > 12) {
-        pulseGlow = 1 + Math.sin(t * 2.0 + twinkleOffset * 0.03) * 0.25;
+      if (!prefersReducedMotion) {
+        if (nodeData.type === 'cochlea') {
+          pulseGlow = 1 + Math.max(0, Math.sin(t * 1.5 - nodeData.theta * 0.5) * 0.3);
+        }
+        if (nodeData.type === 'brain' && t > 10) {
+          pulseGlow = 1 + Math.sin(t * 0.5 + twinkleOffset * 0.05) * 0.15;
+        }
+        if (nodeData.type === 'speech' && t > 12) {
+          pulseGlow = 1 + Math.sin(t * 2.0 + twinkleOffset * 0.03) * 0.25;
+        }
       }
       const baseSize = 0.02;
       const targetScale = nodeData.size * twinkle * fade * pulseGlow * baseSize;
@@ -293,7 +327,7 @@ function StarNode({ nodeData }) {
 }
 
 /* ─── Constellation line ─── */
-function ConstellationLine({ data }) {
+function ConstellationLine({ data, prefersReducedMotion = false }) {
   const lineRef = useRef();
   const length = useMemo(() => new THREE.Vector3(...data.source).distanceTo(new THREE.Vector3(...data.target)), [data]);
 
@@ -304,7 +338,7 @@ function ConstellationLine({ data }) {
       lineRef.current.material.opacity = 0;
       lineRef.current.material.dashOffset = length;
     } else {
-      const progress = Math.min((t - data.delay) / 1.5, 1.0);
+      const progress = prefersReducedMotion ? 1.0 : Math.min((t - data.delay) / 1.5, 1.0);
       const targetOpacity = data.type === 'web' ? 0.02 : 0.06;
       easing.damp(lineRef.current.material, 'opacity', targetOpacity, 0.2, delta);
       const easeOut = 1 - Math.pow(1 - progress, 3);
@@ -330,15 +364,25 @@ function ConstellationLine({ data }) {
 }
 
 /* ─── Main installation group ─── */
-function NeuralInstallation() {
+function NeuralInstallation({ prefersReducedMotion = false }) {
   const groupRef = useRef();
 
   const { nodes, lines } = useMemo(() => {
-    const silhouette = generateSilhouette(350);
-    const brain = generateBrainNetwork(400);
-    const allNodes = [...silhouette, ...brain];
+    // Generate fewer particles on mobile viewports to save memory/processing
+    const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
+    const densityFactor = isMobileDevice ? 0.45 : 1.0;
+
+    const silhouette = generateSilhouette(Math.round(350 * densityFactor));
+    const brain = generateBrainNetwork(Math.round(400 * densityFactor));
+    const cochlea = generateCochleaNodes(Math.round(150 * densityFactor));
+    const nerve = generateNervePathway(Math.round(100 * densityFactor));
+    const speech = generateSpeechPathway(Math.round(150 * densityFactor));
+
+    const allNodes = [...silhouette, ...brain, ...cochlea, ...nerve, ...speech];
+    
     const brainLines = generateBrainConnections(allNodes);
-    const allLines = [...brainLines];
+    const pathLines = generatePathwayConnections(allNodes);
+    const allLines = [...brainLines, ...pathLines];
 
     return { nodes: allNodes, lines: allLines };
   }, []);
@@ -346,24 +390,28 @@ function NeuralInstallation() {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (groupRef.current) {
-      const swayX = Math.sin(t * 0.05) * 0.06;
-      const swayY = Math.cos(t * 0.07) * 0.06;
-      easing.damp3(
-        groupRef.current.rotation,
-        [swayY, t * 0.015 + swayX, Math.sin(t * 0.03) * 0.04],
-        0.5,
-        delta
-      );
+      if (prefersReducedMotion) {
+        groupRef.current.rotation.set(0, 0, 0);
+      } else {
+        const swayX = Math.sin(t * 0.05) * 0.06;
+        const swayY = Math.cos(t * 0.07) * 0.06;
+        easing.damp3(
+          groupRef.current.rotation,
+          [swayY, t * 0.015 + swayX, Math.sin(t * 0.03) * 0.04],
+          0.5,
+          delta
+        );
+      }
     }
   });
 
   return (
     <group ref={groupRef} position={[0, -6.0, 0]} scale={[1.15, 1.25, 1.15]}>
-      {nodes.map(node => (
-        <StarNode key={`${node.type}-${node.pos.join('-')}`} nodeData={node} />
+      {nodes.map((node, i) => (
+        <StarNode key={`${node.type}-${i}-${node.pos.join('-')}`} nodeData={node} prefersReducedMotion={prefersReducedMotion} />
       ))}
       {lines.map((line, idx) => (
-        <ConstellationLine key={`line-${idx}`} data={line} />
+        <ConstellationLine key={`line-${idx}`} data={line} prefersReducedMotion={prefersReducedMotion} />
       ))}
     </group>
   );
@@ -391,6 +439,10 @@ function AnimatedBloom() {
 /* ─── Exported canvas ─── */
 export default function NeuralHero3D() {
   const [isReady, setIsReady] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
+  const starsCount = isMobileDevice ? 600 : 1500;
 
   return (
     <div
@@ -404,7 +456,7 @@ export default function NeuralHero3D() {
         }}
       >
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={isMobileDevice ? [1, 1.25] : [1, 1.5]}
           performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }}
           style={{ background: 'transparent' }}
@@ -414,10 +466,13 @@ export default function NeuralHero3D() {
             setTimeout(() => setIsReady(true), 200);
           }}
         >
-          <Stars radius={100} depth={50} count={1500} factor={2} saturation={0} fade speed={0.2} />
-          <Float speed={0.15} rotationIntensity={0.04} floatIntensity={0.08}>
-            <NeuralInstallation />
+          <AdaptiveCamera />
+          <Stars radius={100} depth={50} count={starsCount} factor={2} saturation={0} fade speed={prefersReducedMotion ? 0 : 0.2} />
+          
+          <Float speed={prefersReducedMotion ? 0 : 0.15} rotationIntensity={prefersReducedMotion ? 0 : 0.04} floatIntensity={prefersReducedMotion ? 0 : 0.08}>
+            <NeuralInstallation prefersReducedMotion={prefersReducedMotion} />
           </Float>
+
           <EffectComposer disableNormalPass alpha>
             <AnimatedBloom />
           </EffectComposer>

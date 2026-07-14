@@ -1,6 +1,6 @@
 'use client';
 
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Line, Stars, Float } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import { useMemo, useRef, useState, useEffect } from 'react';
@@ -8,7 +8,35 @@ import * as THREE from 'three';
 import { easing } from 'maath';
 import { constellations3D } from '../lib/CategoryConstellations3D';
 
-function StarNode({ position, size = 1, delay = 0, color = '#ffffff', isBackground = false }) {
+function AdaptiveCamera() {
+  const { camera, size } = useThree();
+  
+  useEffect(() => {
+    const aspect = size.width / size.height;
+    const defaultZ = 10;
+    const targetZ = aspect < 1 ? defaultZ / aspect : defaultZ;
+    camera.position.z = targetZ;
+    camera.updateProjectionMatrix();
+  }, [size.width, size.height, camera]);
+
+  return null;
+}
+
+function usePrefersReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mediaQuery.matches);
+    const listener = (event) => setPrefersReducedMotion(event.matches);
+    mediaQuery.addEventListener('change', listener);
+    return () => mediaQuery.removeEventListener('change', listener);
+  }, []);
+
+  return prefersReducedMotion;
+}
+
+function StarNode({ position, size = 1, delay = 0, color = '#ffffff', isBackground = false, prefersReducedMotion = false }) {
   const meshRef = useRef();
   const twinkleOffset = useMemo(() => Math.random() * 100, []);
   
@@ -20,14 +48,13 @@ function StarNode({ position, size = 1, delay = 0, color = '#ffffff', isBackgrou
       } else {
         const progress = isBackground ? 1 : Math.min((t - delay) / 1.5, 1.0);
         
-        // Twinkle
-        const twinkle = (Math.sin(t * 1.2 + twinkleOffset) * 0.3) + 
+        // Twinkle (skip animation if prefers reduced motion)
+        const twinkle = prefersReducedMotion ? 1.0 : (Math.sin(t * 1.2 + twinkleOffset) * 0.3) + 
                         (Math.sin(t * 0.6 + twinkleOffset) * 0.2) + 0.7;
         
         // Appear smoothly from nothingness/dimness
         const fade = isBackground ? 1.0 : Math.pow(progress, 1.5);
         
-        // Base size is scaled down a bit since spheres with Bloom appear larger than sprites
         const targetScale = size * twinkle * fade * (isBackground ? 0.015 : 0.035);
         
         easing.damp3(meshRef.current.scale, [targetScale, targetScale, targetScale], 0.2, delta);
@@ -43,7 +70,7 @@ function StarNode({ position, size = 1, delay = 0, color = '#ffffff', isBackgrou
   );
 }
 
-function ConstellationLine({ start, end, delay, duration, dashed = false, color = '#ffffff' }) {
+function ConstellationLine({ start, end, delay, duration, dashed = false, color = '#ffffff', prefersReducedMotion = false }) {
   const lineRef = useRef();
   const length = useMemo(() => new THREE.Vector3(...start).distanceTo(new THREE.Vector3(...end)), [start, end]);
 
@@ -54,7 +81,7 @@ function ConstellationLine({ start, end, delay, duration, dashed = false, color 
         lineRef.current.material.opacity = 0;
         lineRef.current.material.dashOffset = length;
       } else {
-        const progress = Math.min((t - delay) / duration, 1.0);
+        const progress = prefersReducedMotion ? 1.0 : Math.min((t - delay) / duration, 1.0);
         
         // Extremely faint opacity to make stars the focus
         const targetOpacity = dashed ? 0.03 : 0.08; 
@@ -82,34 +109,38 @@ function ConstellationLine({ start, end, delay, duration, dashed = false, color 
   );
 }
 
-function ConstellationGroup({ type }) {
+function ConstellationGroup({ type, prefersReducedMotion = false }) {
   const groupRef = useRef();
   const data = useMemo(() => constellations3D[type] || constellations3D['basic-audiology'], [type]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (groupRef.current) {
-       // Continuous cinematic camera sway across the constellation
-       const swayX = Math.sin(t * 0.1) * 0.1;
-       const swayY = Math.cos(t * 0.12) * 0.1;
-       
-       easing.damp3(
-         groupRef.current.rotation,
-         [swayY, t * 0.02 + swayX, Math.sin(t * 0.05) * 0.05],
-         0.5,
-         delta
-       );
+       if (prefersReducedMotion) {
+         groupRef.current.rotation.set(0, 0, 0);
+       } else {
+         // Continuous cinematic camera sway across the constellation
+         const swayX = Math.sin(t * 0.1) * 0.1;
+         const swayY = Math.cos(t * 0.12) * 0.1;
+         
+         easing.damp3(
+           groupRef.current.rotation,
+           [swayY, t * 0.02 + swayX, Math.sin(t * 0.05) * 0.05],
+           0.5,
+           delta
+         );
+       }
     }
   });
 
   return (
     <group ref={groupRef}>
       {data.nodes.map(node => (
-        <StarNode key={node.id} position={node.position} size={node.size} delay={node.delay} color={node.color} />
+        <StarNode key={node.id} position={node.position} size={node.size} delay={node.delay} color={node.color} prefersReducedMotion={prefersReducedMotion} />
       ))}
       
       {data.ambient && data.ambient.map((node, i) => (
-        <StarNode key={`amb-${i}`} position={node.position} size={node.size} delay={0} color={node.color} isBackground={true} />
+        <StarNode key={`amb-${i}`} position={node.position} size={node.size} delay={0} color={node.color} isBackground={true} prefersReducedMotion={prefersReducedMotion} />
       ))}
       
       {data.paths && data.paths.map((path, idx) => {
@@ -124,6 +155,7 @@ function ConstellationGroup({ type }) {
             delay={path.delay}
             duration={path.duration}
             dashed={path.dashed}
+            prefersReducedMotion={prefersReducedMotion}
           />
         );
       })}
@@ -154,6 +186,10 @@ function AnimatedBloom() {
 
 export default function HeroIllustration3D({ type }) {
   const [isReady, setIsReady] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
+  const starsCount = isMobileDevice ? 1200 : 3500;
 
   return (
     <div 
@@ -167,23 +203,22 @@ export default function HeroIllustration3D({ type }) {
         }}
       >
         <Canvas 
-          dpr={[1, 1.5]}
+          dpr={isMobileDevice ? [1, 1.5] : [1, 2]}
           performance={{ min: 0.5 }}
           gl={{ alpha: true, antialias: false, toneMapping: THREE.NoToneMapping }} 
           style={{ background: "transparent" }}
           camera={{ position: [0, 0, 10], fov: 45 }}
           onCreated={({ gl }) => {
             gl.setClearColor(0x000000, 0);
-            // Allow the first frame to render (compiling shaders and uploading textures) invisibly
-            // before triggering the smooth CSS fade-in
             setTimeout(() => setIsReady(true), 150);
           }}
         >
+          <AdaptiveCamera />
           {/* Deep space atmosphere */}
-          <Stars radius={100} depth={50} count={3500} factor={3} saturation={0} fade speed={0.5} />
+          <Stars radius={100} depth={50} count={starsCount} factor={3} saturation={0} fade speed={prefersReducedMotion ? 0 : 0.5} />
           
-          <Float speed={0.5} rotationIntensity={0.2} floatIntensity={0.5}>
-            <ConstellationGroup type={type} />
+          <Float speed={prefersReducedMotion ? 0 : 0.5} rotationIntensity={prefersReducedMotion ? 0 : 0.2} floatIntensity={prefersReducedMotion ? 0 : 0.5}>
+            <ConstellationGroup type={type} prefersReducedMotion={prefersReducedMotion} />
           </Float>
 
           {/* Post Processing Pipeline for true cinematic bloom and film grain */}
