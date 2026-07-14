@@ -143,23 +143,22 @@ const MedicleConstellation = () => {
     ['n9', 'n10'], ['n10', 'clinician'], ['n11', 'clinician'], ['clinician', 'n12']
   ];
 
-  return (
-    <div style={{ padding: '4rem 0', position: 'relative', width: '100%', maxWidth: '1100px', alignSelf: 'center' }}>
-      <Reveal>
-        <div style={{ 
-          position: 'relative', width: '100%', height: '550px', 
-          background: 'transparent',
-          overflow: 'visible' 
-        }}>
+    return (
+      <div className="px-4 py-16 flex flex-col items-center justify-center w-full max-w-[1100px] self-center relative">
+        <Reveal>
+          <div className="relative w-full lg:h-[550px] bg-transparent overflow-visible flex flex-col">
 
-          {/* Immersive Text Overlay (Left Side) */}
-          <div style={{ position: 'absolute', top: '80px', left: '60px', zIndex: 20, pointerEvents: 'none' }}>
-            <h3 style={{ fontSize: '2.8rem', fontFamily: 'Cormorant Garamond', color: '#ffffff', marginBottom: '5px', letterSpacing: '0.02em', textShadow: '0 4px 12px rgba(0,0,0,0.5)' }}>Your Learning,</h3>
-            <h3 style={{ fontSize: '2.8rem', fontFamily: 'Cormorant Garamond', color: '#00d2ff', textShadow: '0 0 20px rgba(0,210,255,0.4)' }}>Connected.</h3>
-            <p style={{ maxWidth: '280px', fontSize: '0.9rem', color: 'rgba(255,255,255,0.7)', marginTop: '20px', lineHeight: 1.6, textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
-              In Medicle, every concept is a node in a vast network. As you learn, the connections strengthen, transforming isolated facts into a complete clinical picture.
-            </p>
-          </div>
+            {/* Immersive Text Overlay (Left Side) */}
+            <div className="relative lg:absolute lg:top-[80px] lg:left-[60px] z-20 pointer-events-none mb-12 lg:mb-0 text-center lg:text-left">
+              <h3 style={{ fontSize: 'clamp(2rem, 5vw, 2.8rem)', fontFamily: 'Cormorant Garamond', color: '#ffffff', marginBottom: '5px', letterSpacing: '0.02em', textShadow: '0 4px 12px rgba(0,0,0,0.5)' }}>Your Learning,</h3>
+              <h3 style={{ fontSize: 'clamp(2rem, 5vw, 2.8rem)', fontFamily: 'Cormorant Garamond', color: '#00d2ff', textShadow: '0 0 20px rgba(0,210,255,0.4)' }}>Connected.</h3>
+              <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.7)', marginTop: '20px', lineHeight: 1.6, textShadow: '0 2px 4px rgba(0,0,0,0.8)', margin: '20px auto 0' }} className="max-w-[280px] md:max-w-[450px] lg:max-w-[280px]">
+                In Medicle, every concept is a node in a vast network. As you learn, the connections strengthen, transforming isolated facts into a complete clinical picture.
+              </p>
+            </div>
+
+            {/* Constellation Container */}
+            <div className="relative w-full h-[320px] sm:h-[450px] lg:h-[550px] bg-transparent overflow-visible">
 
           {/* Constellation Lines */}
           <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
@@ -219,12 +218,12 @@ const MedicleConstellation = () => {
               )}
             </div>
           ))}
+          </div>
         </div>
       </Reveal>
     </div>
   );
 };
-
 const AboutPage = () => {
   return (
     <div style={{
@@ -252,8 +251,11 @@ const AboutPage = () => {
       <Navbar />
 
       {/* SECTION 1: HERO */}
-      <section style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4rem', zIndex: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', maxWidth: '1400px', width: '100%', alignItems: 'center' }}>
+      <section 
+        className="pt-[calc(6rem+env(safe-area-inset-top))] px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-12"
+        style={{ position: 'relative', minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 w-full max-w-[1400px] items-center">
           
           {/* Left: Text Content */}
           <motion.div
@@ -297,7 +299,7 @@ const AboutPage = () => {
             initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             transition={{ duration: 2, delay: 0.3, ease: SLOW_EASE }}
-            style={{ position: 'relative', width: '100%', height: '800px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: '-5%' }}
+            className="h-[300px] sm:h-[450px] md:h-[600px] lg:h-[800px] lg:ml-[-5%] w-full relative flex items-center justify-center"
           >
             <div style={{ width: '100%', height: '100%', transform: 'scale(1.2)' }}>
               <BirdHero3D />

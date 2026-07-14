@@ -552,16 +552,16 @@ export default function LearnPage() {
         }
 
         /* HERO STYLES */
-        .learn-hero { position: fixed; inset: 0; height: 100vh; width: 100%; overflow: hidden; z-index: 1; }
+        .learn-hero { position: fixed; inset: 0; height: 100dvh; width: 100%; overflow: hidden; z-index: 1; }
         .learn-hero-wash { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 90% at 18% 22%, rgba(0, 210, 255, 0.1), transparent 56%), linear-gradient(180deg, rgba(5, 6, 8, 0.3) 0%, rgba(5, 6, 8, 0.5) 46%, rgba(5, 6, 8, 0.9) 100%); }
         .learn-hero-vignette { position: fixed; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(120% 85% at 50% 100%, rgba(5, 6, 8, 0.95) 0%, rgba(5, 6, 8, 0.3) 62%, transparent 100%); }
-        .learn-particles { position: fixed; inset: 0; width: 100%; height: 100vh; z-index: 4; pointer-events: none; mix-blend-mode: screen; }
+        .learn-particles { position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 4; pointer-events: none; mix-blend-mode: screen; }
         
-        .learn-hero-content { position: absolute; inset: 0; width: 100%; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 22px; padding: 0 7vw; max-width: 720px; pointer-events: none; }
+        .learn-hero-content { position: absolute; inset: 0; width: 100%; height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 22px; padding: 0 clamp(1.5rem, 7vw, 4rem); max-width: 720px; pointer-events: none; }
         
         .hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: #00d2ff; opacity: 0.8; }
         .hero-eyebrow-dot { width: 5px; height: 5px; border-radius: 50%; background: #00d2ff; box-shadow: 0 0 10px 2px rgba(0, 210, 255, 0.55); }
-        .hero-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: clamp(3.6rem, 9vw, 6.4rem); line-height: 0.96; font-weight: 600; letter-spacing: -0.02em; color: var(--ink-0); text-shadow: 0 20px 60px rgba(0, 0, 0, 0.8); }
+        .hero-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 9vw, 6.4rem); line-height: 0.96; font-weight: 600; letter-spacing: -0.02em; color: var(--ink-0); text-shadow: 0 20px 60px rgba(0, 0, 0, 0.8); }
         .hero-description { margin: 0; max-width: 480px; font-size: 1.1rem; font-weight: 400; line-height: 1.7; color: var(--ink-1); }
         
         /* Hero Start Button Styling */
@@ -609,12 +609,12 @@ export default function LearnPage() {
         .dashboard-layout {
           position: relative;
           z-index: 20;
-          margin-top: 100vh;
+          margin-top: 100dvh;
           background: var(--night-base);
-          padding: 80px clamp(16px, 5vw, 64px) 80px; 
+          padding: clamp(40px, 8vw, 80px) clamp(16px, 5vw, 64px) clamp(40px, 8vw, 80px); 
           display: flex;
           flex-direction: column;
-          gap: 120px;
+          gap: clamp(60px, 12vw, 120px);
           max-width: 1400px;
           margin-left: auto;
           margin-right: auto;
@@ -651,18 +651,42 @@ export default function LearnPage() {
         .medicle-button-primary { background: #eef2fb; color: #070a13; }
         
         /* ================== WELCOME & SEARCH ================== */
-        .welcome-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 40px; }
-        .welcome-text { max-width: 500px; }
+        .welcome-header { display: flex; flex-direction: column; gap: 24px; align-items: stretch; }
+        @media (min-width: 1024px) {
+          .welcome-header { flex-direction: row; justify-content: space-between; align-items: center; gap: 40px; }
+        }
+        .welcome-text { max-width: 500px; text-align: center; }
+        @media (min-width: 1024px) {
+          .welcome-text { text-align: left; }
+        }
 
         /* ================== CONTINUE READING ================== */
-        .continue-card { padding: 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 30px; background: linear-gradient(135deg, rgba(10, 20, 35, 0.6), rgba(5, 10, 20, 0.5)); border-color: rgba(0, 210, 255, 0.2); }
+        .continue-card {
+          padding: clamp(20px, 4vw, 40px);
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 24px;
+          background: linear-gradient(135deg, rgba(10, 20, 35, 0.6), rgba(5, 10, 20, 0.5));
+          border-color: rgba(0, 210, 255, 0.2);
+        }
+        @media (min-width: 768px) {
+          .continue-card {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+          }
+        }
         .continue-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: #00d2ff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
         .live-dot { width: 8px; height: 8px; background: #00d2ff; border-radius: 50%; box-shadow: 0 0 12px #00d2ff; animation: pulseDot 2s infinite; }
         @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
         .continue-meta { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; color: var(--ink-2); margin-bottom: 24px; }
         .dot-divider { color: var(--ink-3); }
-        .progress-track { width: 100%; max-width: 400px; height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #00d2ff, #4F7BFF); border-radius: 6px; }
+        .progress-track { width: 100%; max-width: 100%; height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+        @media (min-width: 768px) {
+          .progress-track { max-width: 400px; }
+        }
         
         /* Loading Skeleton for Continue */
         .skeleton-box { background: rgba(255,255,255,0.08); border-radius: 6px; animation: skeletonPulse 1.5s ease-in-out infinite alternate; }

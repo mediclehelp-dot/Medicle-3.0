@@ -507,10 +507,13 @@ const Dashboard = () => {
       {/* ══════════════════════════════════════════════════════
           HERO  — 70vh
       ══════════════════════════════════════════════════════ */}
-      <section style={{
-        position: 'relative', minHeight: '80vh', display: 'grid', gridTemplateColumns: '1fr 1fr',
-        gap: '4.5rem', alignItems: 'center', padding: 'clamp(8rem, 13vw, 11.5rem) clamp(2rem, 6vw, 7rem) clamp(5rem, 9vw, 7rem)', zIndex: 2,
-      }}>
+      <section 
+        className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-[4.5rem] pt-[calc(8rem+env(safe-area-inset-top))] px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+        style={{
+          position: 'relative', minHeight: '80dvh',
+          alignItems: 'center', paddingBottom: 'clamp(5rem, 9vw, 7rem)', zIndex: 2,
+        }}
+      >
 
         {/* ── LEFT ── */}
         <div>
@@ -533,7 +536,7 @@ const Dashboard = () => {
           {/* Stat Cards */}
           <motion.div
             {...fadeUp(0.4)}
-            style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.15rem', marginTop: '3.4rem', maxWidth: '480px' }}
+            className="grid grid-cols-2 gap-[1.15rem] mt-[3.4rem] w-full max-w-[480px]"
           >
             {statsConfig.map((s, i) => (
               <motion.div
@@ -567,14 +570,14 @@ const Dashboard = () => {
           style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         >
           {/* Ambient Glows */}
-          <div style={{ position: 'absolute', width: '440px', height: '440px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,210,255,0.08) 0%, transparent 65%)', filter: 'blur(30px)', animation: 'ambientPulse 7s ease-in-out infinite' }} />
+          <div style={{ position: 'absolute', width: '120%', height: '120%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,210,255,0.08) 0%, transparent 65%)', filter: 'blur(30px)', animation: 'ambientPulse 7s ease-in-out infinite' }} />
           {[0, 1.6, 3.2].map((delay, i) => (
-            <div key={i} style={{ position: 'absolute', width: '360px', height: '360px', borderRadius: '50%', border: '1px solid rgba(0,210,255,0.3)', animation: `ringExpand 4.8s ease-out infinite ${delay}s`, pointerEvents: 'none' }} />
+            <div key={i} style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: '50%', border: '1px solid rgba(0,210,255,0.3)', animation: `ringExpand 4.8s ease-out infinite ${delay}s`, pointerEvents: 'none' }} />
           ))}
 
           {/* Main Floating Disc Container */}
           <div style={{ 
-            position: 'relative', width: '360px', height: '360px', borderRadius: '50%', 
+            position: 'relative', width: 'clamp(280px, 85vw, 360px)', height: 'clamp(280px, 85vw, 360px)', borderRadius: '50%', 
             border: '1px solid rgba(0,210,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 0 60px rgba(0, 210, 255, 0.1), inset 0 0 20px rgba(0, 210, 255, 0.05)',
             animation: 'floatSubtle 6s ease-in-out infinite',
@@ -594,7 +597,7 @@ const Dashboard = () => {
             </div>
 
             {/* Static Inner SVG to keep text readable */}
-            <svg width="220" height="220" viewBox="0 0 220 220" fill="none" style={{ position: 'relative', zIndex: 1 }}>
+            <svg width="61%" height="61%" viewBox="0 0 220 220" fill="none" style={{ position: 'relative', zIndex: 1 }}>
               <path d="M110 30 C160 30, 195 65, 195 110 C195 155, 160 190, 110 190 C60 190, 25 155, 25 110 C25 65, 60 30, 110 30" stroke="url(#cochleaGrad)" strokeWidth="1.5" fill="none" opacity="0.7" />
               <path d="M110 50 C148 50, 175 77, 175 110 C175 143, 148 170, 110 170 C72 170, 45 143, 45 110 C45 77, 72 50, 110 50" stroke="rgba(0,210,255,0.4)" strokeWidth="1" fill="none" />
               <path d="M110 70 C136 70, 155 89, 155 110 C155 131, 136 150, 110 150 C84 150, 65 131, 65 110 C65 89, 84 70, 110 70" stroke="rgba(0,210,255,0.3)" strokeWidth="1" fill="none" />
@@ -639,12 +642,15 @@ const Dashboard = () => {
       {/* ══════════════════════════════════════════════════════
           MAIN LEARNING WORKSPACE
       ══════════════════════════════════════════════════════ */}
-      <section style={{ position: 'relative', zIndex: 2, padding: '0 clamp(2rem, 6vw, 7rem) clamp(4.75rem, 9vw, 7rem)' }}>
+      <section 
+        className="px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+        style={{ position: 'relative', zIndex: 2, paddingBottom: 'clamp(4.75rem, 9vw, 7rem)' }}
+      >
         <motion.div {...fadeUp(0.1)}>
           <h4 style={{ marginBottom: '1.5rem' }}>Current Module</h4>
         </motion.div>
 
-        <motion.div className="glass card-hover" {...fadeUp(0.2)} style={{ padding: 0, overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 420px', minHeight: '340px' }}>
+        <motion.div className="glass card-hover flex flex-col lg:grid lg:grid-cols-[1fr_420px]" {...fadeUp(0.2)} style={{ padding: 0, overflow: 'hidden', minHeight: '340px' }}>
           {noModule ? (
              /* EMPTY STATE (CASE A) */
              <>
@@ -752,8 +758,14 @@ const Dashboard = () => {
                   </div>
                 </div>
 
-                <div style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(135deg, rgba(0,210,255,0.06) 0%, rgba(79,123,255,0.04) 100%)', borderLeft: '1px solid rgba(0,210,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="420" height="340" viewBox="0 0 420 340" style={{ position: 'absolute', inset: 0, opacity: 0.2 }}>
+                <div 
+                  className="border-t lg:border-t-0 lg:border-l border-[rgba(0,210,255,0.08)] flex items-center justify-center relative overflow-hidden" 
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(0,210,255,0.06) 0%, rgba(79,123,255,0.04) 100%)',
+                    minHeight: '280px',
+                  }}
+                >
+                  <svg width="100%" height="100%" viewBox="0 0 420 340" style={{ position: 'absolute', inset: 0, opacity: 0.2 }}>
                     <defs>
                       <pattern id="bpGrid" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
                         <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(0,210,255,0.4)" strokeWidth="0.5"/>
@@ -796,12 +808,15 @@ const Dashboard = () => {
       {/* ══════════════════════════════════════════════════════
           ANALYTICS
       ══════════════════════════════════════════════════════ */}
-      <section style={{ position: 'relative', zIndex: 2, padding: '0 clamp(2rem, 6vw, 7rem) clamp(4.75rem, 9vw, 7rem)' }}>
+      <section 
+        className="px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+        style={{ position: 'relative', zIndex: 2, paddingBottom: 'clamp(4.75rem, 9vw, 7rem)' }}
+      >
         <motion.div {...fadeUp(0.1)} style={{ marginBottom: '1.5rem' }}>
           <h4>Analytics</h4>
         </motion.div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '1.25rem' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] gap-[1.25rem]">
           {/* Weekly Progress */}
           <motion.div className="glass card-hover" {...fadeUp(0.15)} style={{ padding: '2rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
@@ -877,12 +892,15 @@ const Dashboard = () => {
       {/* ══════════════════════════════════════════════════════
           QUICK ACCESS
       ══════════════════════════════════════════════════════ */}
-      <section style={{ position: 'relative', zIndex: 2, padding: '0 clamp(2rem, 6vw, 7rem) clamp(4.75rem, 9vw, 7rem)' }}>
+      <section 
+        className="px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+        style={{ position: 'relative', zIndex: 2, paddingBottom: 'clamp(4.75rem, 9vw, 7rem)' }}
+      >
         <motion.div {...fadeUp(0.1)} style={{ marginBottom: '1.5rem' }}>
           <h4>Quick Access</h4>
         </motion.div>
 
-        <div style={{ display: 'flex', gap: '1.15rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="grid grid-cols-2 md:flex md:flex-wrap gap-[1.15rem] items-start">
           {quickTilesConfig.map((tile, i) => (
             <motion.div
               key={tile.label}
@@ -927,7 +945,10 @@ const Dashboard = () => {
       {/* ══════════════════════════════════════════════════════
           CLINICAL INSIGHT + DIAGNOSTIC CHALLENGE
       ══════════════════════════════════════════════════════ */}
-      <section style={{ position: 'relative', zIndex: 2, padding: '0 clamp(2rem, 6vw, 7rem) clamp(4.75rem, 9vw, 7rem)', display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '1.5rem' }}>
+      <section 
+        className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-[1.5rem] px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+        style={{ position: 'relative', zIndex: 2, paddingBottom: 'clamp(4.75rem, 9vw, 7rem)' }}
+      >
         {/* TODAY'S CLINICAL INSIGHT */}
         <motion.div className="glass card-hover" {...fadeUp(0.1)} style={{ padding: 0, overflow: 'hidden', position: 'relative', background: 'linear-gradient(135deg, rgba(0,210,255,0.04) 0%, rgba(8,14,23,0.5) 60%, rgba(79,123,255,0.03) 100%)' }}>
           <div style={{ height: '3px', background: 'linear-gradient(90deg, rgba(0,210,255,0.6), rgba(79,123,255,0.6), transparent)' }} />
@@ -1054,7 +1075,10 @@ const Dashboard = () => {
       {/* ══════════════════════════════════════════════════════
           BOOKMARKS + ACHIEVEMENTS
       ══════════════════════════════════════════════════════ */}
-      <section style={{ position: 'relative', zIndex: 2, padding: '0 clamp(2rem, 6vw, 7rem) clamp(4.75rem, 9vw, 7rem)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+      <section 
+        className="grid grid-cols-1 lg:grid-cols-2 gap-[1.5rem] px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+        style={{ position: 'relative', zIndex: 2, paddingBottom: 'clamp(4.75rem, 9vw, 7rem)' }}
+      >
         {/* BOOKMARKS */}
         <motion.div className="glass card-hover" {...fadeUp(0.1)} style={{ padding: 'clamp(1.75rem, 3vw, 2.25rem)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -1103,7 +1127,7 @@ const Dashboard = () => {
               {loadingData ? <Skeleton width="50px" /> : `${earnedCount} / ${mergedAchievements.length} earned`}
             </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[0.85rem]">
             {loadingData ? (
                [1, 2, 3, 4].map(i => (
                 <div key={i} className="glass-sm achievement-card" style={{ padding: '1.3rem 1.1rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -1152,7 +1176,10 @@ const Dashboard = () => {
       {/* ════════════════════════════════════════
           FOOTER
       ════════════════════════════════════════ */}
-      <footer style={{ position: 'relative', zIndex: 2, padding: '2.5rem clamp(2rem, 6vw, 7rem)', borderTop: '1px solid rgba(0,210,255,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', background: '#050608' }}>
+      <footer 
+        className="flex flex-col sm:flex-row justify-between items-center flex-wrap gap-4 px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] py-[2.5rem]"
+        style={{ position: 'relative', zIndex: 2, borderTop: '1px solid rgba(0,210,255,0.07)', background: '#050608' }}
+      >
         <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.25)', letterSpacing: '0.04em' }}>
           medicle © 2026. Designed for ASLP Excellence.
         </p>
